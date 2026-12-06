@@ -40,9 +40,12 @@ export class AssetLoader {
 
   loadImage(src) {
     return new Promise((resolve) => {
+      let done = false;
+      const finish = (val) => { if (!done) { done = true; clearTimeout(timer); resolve(val); } };
+      const timer = setTimeout(() => finish(null), 10000);
       const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
+      img.onload = () => finish(img);
+      img.onerror = () => finish(null);
       img.src = src;
     });
   }

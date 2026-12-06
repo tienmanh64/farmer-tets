@@ -57,4 +57,13 @@ async function boot() {
   requestAnimationFrame(frame);
 }
 
-boot();
+boot().catch((err) => {
+  console.error('Farmers boot error:', err);
+  const sp = document.getElementById('loading-splash');
+  if (sp) {
+    const p = document.createElement('p');
+    p.style.cssText = 'color:#fff;background:rgba(160,20,20,0.85);padding:10px 14px;border-radius:10px;max-width:90vw;font-size:13px;';
+    p.textContent = 'Lỗi tải game: ' + (err?.message || err) + ' — Hãy bấm Ctrl+Shift+R để tải lại sạch cache.';
+    sp.appendChild(p);
+  }
+});

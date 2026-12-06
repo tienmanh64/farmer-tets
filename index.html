@@ -6,7 +6,7 @@
   <title>Farmers — Nông Trại 2.5D</title>
   <meta name="theme-color" content="#4f9d26" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./css/main.css?v=2.0.0" />
+  <link rel="stylesheet" href="./css/main.css?v=2.1.2" />
 </head>
 <body>
   <div id="loading-splash">
@@ -93,6 +93,11 @@
 
   <div id="toast-box"></div>
 
-  <script type="module" src="./js/main.js?v=2.1.0"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+    }
+  </script>
+  <script type="module" src="./js/main.js?v=2.1.2"></script>
 </body>
 </html>
