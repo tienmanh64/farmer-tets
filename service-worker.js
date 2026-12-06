@@ -4,7 +4,7 @@
  * - Precaches core app shell & JS modules; caches 479 .glb 3D models & Three.js CDN on demand.
  * - Versioned cache cleanup so players never get stuck on old versions.
  */
-const CACHE_VERSION = 'farmers-3d-pwa-v3.0.0';
+const CACHE_VERSION = 'farmers-25d-pwa-v3.1.0';
 const MODEL_CACHE = 'farmers-3d-models-v1.0.0';
 
 const CORE_ASSETS = [
@@ -20,6 +20,7 @@ const CORE_ASSETS = [
   './js/engine/cloud-adapter.js',
   './js/engine/pwa-mobile.js',
   './js/engine/game-state.js',
+  './js/engine/textures.js',
   './js/engine/scene3d.js',
   './js/engine/ui.js',
   './assets/icons/icon-192.png',

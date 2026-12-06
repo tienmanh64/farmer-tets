@@ -1,11 +1,11 @@
 /**
- * Farmers 3D — Complete Original UI Controller (2/3 Creative Design)
- * Every button and modal connects to real logic in FarmGameEngine. Zero fake buttons.
+ * Farmers 2.5D — Clean 4-Corner HUD + Left Slide-Out Shop Drawer + On-Map Contextual Popups
+ * Matches the smooth direct-on-map Hay Day UX flow while keeping every single button 100% functional.
  */
 import {
   CROPS, FRUIT_TREES, BUSHES, ANIMALS, MACHINES, RECIPES, DECORATIONS,
   LAND_ZONES, LOGIN_REWARDS, ACHIEVEMENTS, PETS_CATALOG, ALL_ITEMS,
-  ANIMAL_BY_ID, MACHINE_BY_ID, TREE_BY_ID, BUSH_BY_ID, RECIPE_BY_ID,
+  CROP_BY_ID, ANIMAL_BY_ID, MACHINE_BY_ID, TREE_BY_ID, BUSH_BY_ID, RECIPE_BY_ID,
 } from '../data/catalog.js';
 import { xpRequiredForLevel } from './game-state.js';
 import { setSoundEnabled, isSoundEnabled, SFX } from './audio.js';
@@ -19,85 +19,458 @@ export class FarmUI {
   constructor(engine, scene3d) {
     this.engine = engine;
     this.scene3d = scene3d;
-    this.activeModal = null; // { type, id, tab }
+    this.activeModal = null;
+    this.activeCtx = null; // { kind, uid, screenX, screenY }
+    this.shopTab = 'animals';
+    this.selectedTruckOrderId = null;
+
     this.elModalBg = document.getElementById('modal-backdrop');
     this.elModalTitle = document.getElementById('modal-title');
     this.elModalBody = document.getElementById('modal-body');
+    this.elCtx = document.getElementById('ctx-popover');
+    this.elShopDrawer = document.getElementById('shop-drawer');
+    this.elMenuPop = document.getElementById('menu-popover');
     this.elToasts = document.getElementById('toast-stack');
 
     this.bindStaticButtons();
     this.renderHUD();
-    this.renderToolBar();
+  }
+
+  isSwipeToolActive() {
+    return !!(this.activeCtx && this.activeCtx.kind === 'plot' && this.activeCtx.swipeMode);
+  }
+
+  handlePlotSwipe(plotId) {
+    if (!this.activeCtx || !this.activeCtx.swipeMode) return;
+    const plot = this.engine.state.plots.find((p) => p.id === plotId);
+    if (!plot) return;
+    if (this.activeCtx.swipeMode === 'harvest') {
+      const crop = CROP_BY_ID[plot.cropId];
+      if (this.engine.harvestPlot(plotId) && crop) {
+        this.scene3d.spawnFloatingText(plot.gx, 1.4, plot.gz, `+2 ${crop.name}`, '#fef08a');
+        this.scene3d.spawnFloatingText(plot.gx, 1.8, plot.gz, `+${crop.xp} XP`, '#60a5fa');
+      }
+    } else if (this.activeCtx.swipeMode.startsWith('plant:')) {
+      const cid = this.activeCtx.swipeMode.slice(6);
+      if (this.engine.plantPlot(plotId, cid)) {
+        this.scene3d.spawnFloatingText(plot.gx, 1.2, plot.gz, '🌱', '#86efac');
+      }
+    }
+    this.renderCtxPopover();
   }
 
   bindStaticButtons() {
     document.getElementById('modal-close')?.addEventListener('click', () => this.closeModal());
     this.elModalBg?.addEventListener('click', (e) => { if (e.target === this.elModalBg) this.closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.activeModal) this.closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.closeModal();
+        this.closeCtx();
+        this.closeShopDrawer();
+        this.scene3d.cancelPlacement();
+        document.getElementById('place-banner')?.classList.remove('visible');
+      }
+    });
 
-    document.getElementById('btn-open-build')?.addEventListener('click', () => this.openModal('build', null, 'plots'));
-    document.getElementById('btn-open-orders')?.addEventListener('click', () => this.openModal('orders', null, 'truck'));
-    document.getElementById('btn-open-storage')?.addEventListener('click', () => this.openModal('storage', null, 'silo'));
-    document.getElementById('btn-open-activities')?.addEventListener('click', () => this.openModal('activities', null, 'quests'));
-    document.getElementById('btn-open-settings')?.addEventListener('click', () => this.openModal('settings'));
+    // Top-left menu popover (Edit mode, Scenic mode, Settings)
+    document.getElementById('btn-menu')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SFX.tap();
+      this.elMenuPop?.classList.toggle('open');
+    });
+    document.getElementById('m-edit')?.addEventListener('click', () => {
+      this.elMenuPop?.classList.remove('open');
+      this.engine.state.editMode = !this.engine.state.editMode;
+      document.body.classList.toggle('edit-mode', this.engine.state.editMode);
+      this.closeCtx();
+      this.showToast(this.engine.state.editMode ? 'Chế độ chỉnh sửa: Kéo để di chuyển, chạm nhanh để xoay.' : 'Đã lưu bố cục!', 'info');
+    });
+    document.getElementById('btn-edit-done')?.addEventListener('click', () => {
+      this.engine.state.editMode = false;
+      document.body.classList.remove('edit-mode');
+      this.showToast('Đã lưu bố cục nông trại!', 'good');
+    });
+    document.getElementById('m-scenic')?.addEventListener('click', () => {
+      this.elMenuPop?.classList.remove('open');
+      document.body.classList.add('scenic-mode');
+      this.closeCtx();
+      this.closeShopDrawer();
+    });
+    document.getElementById('btn-exit-scenic')?.addEventListener('click', () => {
+      document.body.classList.remove('scenic-mode');
+    });
+    document.getElementById('m-settings')?.addEventListener('click', () => {
+      this.elMenuPop?.classList.remove('open');
+      this.openModal('settings');
+    });
 
+    // Top-left Activities & Achievements
+    document.getElementById('btn-activities')?.addEventListener('click', () => this.openModal('activities', null, 'quests'));
+    document.getElementById('btn-level-star')?.addEventListener('click', () => this.openModal('activities', null, 'ach'));
+
+    // Top-right Storage pills
     document.getElementById('pill-silo')?.addEventListener('click', () => this.openModal('storage', null, 'silo'));
     document.getElementById('pill-barn')?.addEventListener('click', () => this.openModal('storage', null, 'barn'));
 
-    document.getElementById('btn-toggle-edit')?.addEventListener('click', () => {
-      this.engine.state.editMode = !this.engine.state.editMode;
-      document.body.classList.toggle('edit-mode', this.engine.state.editMode);
-      this.renderHUD();
-      this.showToast(
-        this.engine.state.editMode
-          ? 'Chế độ Bố Trí BẬT: Kéo công trình để di chuyển, chạm nhanh để xoay.'
-          : 'Đã lưu bố cục nông trại!',
-        'info'
-      );
+    // Bottom-left Golden Shop Drawer
+    document.getElementById('btn-open-shop-drawer')?.addEventListener('click', () => {
+      SFX.tap();
+      this.closeCtx();
+      this.elShopDrawer?.classList.toggle('open');
+      if (this.elShopDrawer?.classList.contains('open')) this.renderShopDrawer(this.shopTab);
     });
+    document.getElementById('btn-close-drawer')?.addEventListener('click', () => this.closeShopDrawer());
 
-    document.getElementById('btn-toggle-sound')?.addEventListener('click', (e) => {
-      const next = !isSoundEnabled();
-      setSoundEnabled(next);
-      e.currentTarget.textContent = next ? '🔊' : '🔇';
-      if (next) SFX.tap();
+    // Bottom-right Orders & Roadside Shop
+    document.getElementById('btn-open-orders')?.addEventListener('click', () => this.openModal('orders', null, 'truck'));
+    document.getElementById('btn-open-market')?.addEventListener('click', () => this.openModal('orders', null, 'shop'));
+
+    // Cancel placement button
+    document.getElementById('btn-cancel-place')?.addEventListener('click', () => {
+      this.scene3d.cancelPlacement();
+      document.getElementById('place-banner')?.classList.remove('visible');
     });
   }
 
-  handleWorldInteract(hit) {
-    if (!hit) return;
-    SFX.tap();
-    switch (hit.interactType) {
-      case 'machine':
-        this.openModal('machine', hit.uid);
-        break;
-      case 'pen':
-        this.openModal('pen', hit.uid);
-        break;
-      case 'orchard':
-        this.openModal('orchard', hit.uid);
-        break;
-      case 'truck_board':
-        this.openModal('orders', null, 'truck');
-        break;
-      case 'boat_dock':
-        this.openModal('orders', null, 'boat');
-        break;
-      case 'storage_silo':
-        this.openModal('storage', null, 'silo');
-        break;
-      case 'storage_barn':
-        this.openModal('storage', null, 'barn');
-        break;
-      case 'fishing_pond':
-        this.openModal('activities', null, 'fishing');
-        break;
-      case 'mystery_box':
-        this.engine.openMysteryBox();
-        break;
-      default:
-        break;
+  closeShopDrawer() {
+    this.elShopDrawer?.classList.remove('open');
+  }
+
+  closeCtx() {
+    this.activeCtx = null;
+    this.elCtx?.classList.remove('open');
+  }
+
+  // ==================== DIRECT ON-MAP INTERACTION ====================
+  handleWorldInteract(hit, sx, sy) {
+    this.elMenuPop?.classList.remove('open');
+    if (!hit) {
+      this.closeCtx();
+      return;
     }
+    SFX.tap();
+    this.closeShopDrawer();
+
+    if (hit.interactType === 'plot') {
+      const plot = this.engine.state.plots.find((p) => p.id === hit.uid);
+      if (!plot) return;
+      const prog = this.engine.getCropProgress(plot);
+      // Instant harvest if already in harvest swipe mode or show contextual sickle/seed popover
+      this.activeCtx = {
+        kind: 'plot',
+        uid: hit.uid,
+        x: sx,
+        y: sy,
+        swipeMode: plot.cropId && prog.ready ? 'harvest' : null,
+      };
+      this.renderCtxPopover();
+      return;
+    }
+    if (hit.interactType === 'machine') {
+      const m = this.engine.state.machines.find((x) => x.uid === hit.uid);
+      if (m && m.built === false && Date.now() >= (m.buildFinishAt || 0)) {
+        this.engine.unwrapMachine(m.uid);
+        this.scene3d.spawnFloatingText(m.gx, 2.2, m.gz, '🎉 +15 XP', '#60a5fa');
+        return;
+      }
+      this.activeCtx = { kind: 'machine', uid: hit.uid, x: sx, y: sy };
+      this.renderCtxPopover();
+      return;
+    }
+    if (hit.interactType === 'pen') {
+      this.activeCtx = { kind: 'pen', uid: hit.uid, x: sx, y: sy };
+      this.renderCtxPopover();
+      return;
+    }
+    if (hit.interactType === 'orchard') {
+      this.activeCtx = { kind: 'orchard', uid: hit.uid, x: sx, y: sy };
+      this.renderCtxPopover();
+      return;
+    }
+
+    this.closeCtx();
+    if (hit.interactType === 'truck_board') this.openModal('orders', null, 'truck');
+    else if (hit.interactType === 'boat_dock') this.openModal('orders', null, 'boat');
+    else if (hit.interactType === 'roadside_shop') this.openModal('orders', null, 'shop');
+    else if (hit.interactType === 'storage_silo') this.openModal('storage', null, 'silo');
+    else if (hit.interactType === 'storage_barn') this.openModal('storage', null, 'barn');
+    else if (hit.interactType === 'fishing_pond') this.openModal('activities', null, 'fishing');
+    else if (hit.interactType === 'achievements') this.openModal('activities', null, 'ach');
+    else if (hit.interactType === 'mystery_box') this.engine.openMysteryBox();
+  }
+
+  handlePlaceConfirm(spec, gx, gz) {
+    document.getElementById('place-banner')?.classList.remove('visible');
+    if (spec.kind === 'plot') this.engine.buyNewPlot(gx, gz);
+    else if (spec.kind === 'pen') this.engine.buyPen(spec.id, gx, gz);
+    else if (spec.kind === 'machine') this.engine.buyMachine(spec.id, gx, gz);
+    else if (spec.kind === 'tree' || spec.kind === 'bush') this.engine.buyOrchard(spec.kind, spec.id, gx, gz);
+    else if (spec.kind === 'decor') this.engine.buyDecoration(spec.id, gx, gz);
+  }
+
+  // ==================== ON-MAP CONTEXTUAL POPOVER (HAY DAY STYLE!) ====================
+  renderCtxPopover() {
+    if (!this.activeCtx || !this.elCtx) return;
+    const { kind, uid } = this.activeCtx;
+    const st = this.engine.state;
+    const now = Date.now();
+    let html = '';
+
+    if (kind === 'plot') {
+      const plot = st.plots.find((p) => p.id === uid);
+      if (!plot) return this.closeCtx();
+      if (!plot.cropId) {
+        const unlocked = CROPS.filter((c) => c.unlockLevel <= st.level);
+        html = `
+          <div class="ctx-head"><strong>🌱 Gieo hạt (chọn rồi chạm/vuốt qua các ô đất)</strong><button class="ctx-x" id="ctx-close">✕</button></div>
+          <div class="ctx-scroll">
+            ${unlocked.map((c) => {
+              const qty = st.inv[c.id] || 0;
+              const active = this.activeCtx.swipeMode === `plant:${c.id}`;
+              return `<button class="ctx-chip ${active ? 'active' : ''}" data-pickseed="${c.id}">
+                <span class="dot" style="background:${c.color}"></span>
+                <span>${esc(c.name)}</span>
+                <span class="q">${qty}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const crop = CROP_BY_ID[plot.cropId];
+        const prog = this.engine.getCropProgress(plot, now);
+        if (prog.ready) {
+          html = `
+            <div class="ctx-head"><strong>🌾 ${esc(crop.name)} đã chín!</strong><button class="ctx-x" id="ctx-close">✕</button></div>
+            <div class="ctx-row">
+              <button class="hd-btn green" id="ctx-harvest-one">🔪 Thu hoạch (+2)</button>
+              <span class="ctx-hint">Hoặc vuốt qua các ô chín để gặt hàng loạt</span>
+            </div>
+          `;
+        } else {
+          html = `
+            <div class="ctx-head"><strong>🌱 ${esc(crop.name)}</strong><button class="ctx-x" id="ctx-close">✕</button></div>
+            <div class="ctx-row">
+              <div class="hd-prog"><div class="hd-prog-fill" style="width:${Math.round(prog.pct * 100)}%"></div><span>${prog.remainSec}s</span></div>
+              <button class="hd-btn gold sm" id="ctx-speed-plot">⚡ 1 💎</button>
+            </div>
+          `;
+        }
+      }
+    } else if (kind === 'machine') {
+      const m = st.machines.find((x) => x.uid === uid);
+      if (!m) return this.closeCtx();
+      const meta = MACHINE_BY_ID[m.machineId];
+      if (m.built === false) {
+        const rem = Math.max(0, Math.ceil(((m.buildFinishAt || 0) - now) / 1000));
+        html = `
+          <div class="ctx-head"><strong>🔨 Đang xây ${esc(meta.name)}</strong><button class="ctx-x" id="ctx-close">✕</button></div>
+          <div class="ctx-row">
+            ${rem > 0
+              ? `<div class="hd-prog"><div class="hd-prog-fill" style="width:${Math.max(5, 100 - rem * 4)}%"></div><span>${rem}s</span></div>
+                 <button class="hd-btn gold sm" id="ctx-speed-build">⚡ 1 💎</button>`
+              : `<button class="hd-btn green" id="ctx-unwrap">🎁 Mở hộp hoàn thành!</button>`}
+          </div>
+        `;
+      } else {
+        const recipes = RECIPES.filter((r) => r.machineId === m.machineId && r.unlockLevel <= st.level);
+        const queueSlots = [];
+        for (let i = 0; i < m.slots; i++) {
+          const q = m.queue[i];
+          if (q) {
+            const rem = Math.max(0, Math.ceil((q.finishAt - now) / 1000));
+            queueSlots.push(`<div class="q-slot busy" title="${esc(RECIPE_BY_ID[q.recipeId]?.name)}">${i === 0 ? `${rem}s` : '⏳'}</div>`);
+          } else {
+            queueSlots.push('<div class="q-slot">Trống</div>');
+          }
+        }
+        html = `
+          <div class="ctx-head">
+            <strong>🏭 ${esc(meta.name)}</strong>
+            <div class="ctx-head-acts">
+              ${m.ready.length ? `<button class="hd-btn green sm" id="ctx-m-collect">Thu x${m.ready.length}</button>` : ''}
+              ${m.queue.length ? `<button class="hd-btn gold sm" id="ctx-m-speed">⚡ 1 💎</button>` : ''}
+              ${m.slots < meta.maxSlots ? `<button class="hd-btn sm" id="ctx-m-slot">+Ô (${meta.slotUpgradeDiamonds}💎)</button>` : ''}
+              <button class="ctx-x" id="ctx-close">✕</button>
+            </div>
+          </div>
+          <div class="q-row">${queueSlots.join('')}</div>
+          <div class="ctx-scroll">
+            ${recipes.map((r) => {
+              const ing = Object.entries(r.ingredients).map(([id, n]) => `${ALL_ITEMS[id]?.name}:${st.inv[id] || 0}/${n}`).join(', ');
+              return `<button class="ctx-chip" data-mcraft="${r.id}" title="${esc(ing)}">
+                <span>${esc(r.name)}</span><span class="q">${r.timeSec}s</span>
+              </button>`;
+            }).join('')}
+          </div>
+        `;
+      }
+    } else if (kind === 'pen') {
+      const pen = st.pens.find((p) => p.uid === uid);
+      if (!pen) return this.closeCtx();
+      const meta = ANIMAL_BY_ID[pen.animalId];
+      const feedHave = st.inv[meta.feedId] || 0;
+      const hungry = pen.animals.filter((a) => a.status === 'hungry').length;
+      const ready = pen.animals.filter((a) => a.status === 'ready').length;
+      const working = pen.animals.filter((a) => a.status === 'eating' || a.status === 'producing').length;
+      html = `
+        <div class="ctx-head"><strong>🐾 ${esc(meta.name)} (${pen.animals.length}/4)</strong><button class="ctx-x" id="ctx-close">✕</button></div>
+        <div class="ctx-row">
+          ${ready > 0 ? `<button class="hd-btn green sm" id="ctx-p-harv">🧺 Thu ${esc(meta.productName)} (${ready})</button>` : ''}
+          ${hungry > 0 ? `<button class="hd-btn gold sm" id="ctx-p-feed">🌾 Cho ăn (${feedHave} túi)</button>` : ''}
+          ${working > 0 ? `<button class="hd-btn sm" id="ctx-p-speed">⚡ 1 💎</button>` : ''}
+          ${pen.animals.length < 4 ? `<button class="hd-btn sm" id="ctx-p-buy">+ Mua (${meta.animalCost}🪙)</button>` : ''}
+        </div>
+      `;
+    } else if (kind === 'orchard') {
+      const orch = st.orchards.find((o) => o.uid === uid);
+      if (!orch) return this.closeCtx();
+      const meta = orch.kind === 'tree' ? TREE_BY_ID[orch.speciesId] : BUSH_BY_ID[orch.speciesId];
+      const prog = this.engine.getOrchardProgress(orch, now);
+      html = `
+        <div class="ctx-head"><strong>🌳 ${esc(meta.name)} (${orch.harvestsDone}/${meta.maxHarvests})</strong><button class="ctx-x" id="ctx-close">✕</button></div>
+        <div class="ctx-row">
+          ${!orch.withered && prog.ready ? `<button class="hd-btn green sm" id="ctx-o-harv">🍎 Thu +2 ${esc(meta.productName)}</button>` : ''}
+          ${!orch.withered && !prog.ready ? `<span class="ctx-hint">⏳ Còn ${prog.remainSec}s nữa có quả</span>` : ''}
+          ${orch.withered && !orch.revived ? '<button class="hd-btn green sm" id="ctx-o-rev">💚 Hồi sinh</button>' : ''}
+          ${orch.withered ? `<button class="hd-btn red sm" id="ctx-o-chop">🪓 Chặt (${ALL_ITEMS[meta.chopTool].name})</button>` : ''}
+        </div>
+      `;
+    }
+
+    this.elCtx.innerHTML = html;
+    this.elCtx.classList.add('open');
+
+    // Bind popover actions
+    document.getElementById('ctx-close')?.addEventListener('click', () => this.closeCtx());
+    this.elCtx.querySelectorAll('[data-pickseed]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const cid = b.dataset.pickseed;
+        this.activeCtx.swipeMode = `plant:${cid}`;
+        const plot = st.plots.find((p) => p.id === uid);
+        if (plot && !plot.cropId && this.engine.plantPlot(uid, cid)) {
+          this.scene3d.spawnFloatingText(plot.gx, 1.2, plot.gz, '🌱', '#86efac');
+        }
+        this.renderCtxPopover();
+      });
+    });
+    document.getElementById('ctx-harvest-one')?.addEventListener('click', () => {
+      const plot = st.plots.find((p) => p.id === uid);
+      const crop = plot && CROP_BY_ID[plot.cropId];
+      if (this.engine.harvestPlot(uid) && crop) {
+        this.scene3d.spawnFloatingText(plot.gx, 1.4, plot.gz, `+2 ${crop.name}`, '#fef08a');
+        this.scene3d.spawnFloatingText(plot.gx, 1.8, plot.gz, `+${crop.xp} XP`, '#60a5fa');
+      }
+      this.renderCtxPopover();
+    });
+    document.getElementById('ctx-speed-plot')?.addEventListener('click', () => { this.engine.speedUpWithDiamond('plot', uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-speed-build')?.addEventListener('click', () => { this.engine.speedUpWithDiamond('machine_build', uid); this.closeCtx(); });
+    document.getElementById('ctx-unwrap')?.addEventListener('click', () => { this.engine.unwrapMachine(uid); this.closeCtx(); });
+    document.getElementById('ctx-m-collect')?.addEventListener('click', () => { this.engine.collectMachine(uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-m-speed')?.addEventListener('click', () => { this.engine.speedUpWithDiamond('machine_queue', uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-m-slot')?.addEventListener('click', () => { this.engine.upgradeMachineSlot(uid); this.renderCtxPopover(); });
+    this.elCtx.querySelectorAll('[data-mcraft]').forEach((b) => {
+      b.addEventListener('click', () => { this.engine.startProduction(uid, b.dataset.mcraft); this.renderCtxPopover(); });
+    });
+    document.getElementById('ctx-p-harv')?.addEventListener('click', () => { this.engine.harvestPen(uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-p-feed')?.addEventListener('click', () => { this.engine.feedAnimal(uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-p-speed')?.addEventListener('click', () => { this.engine.speedUpWithDiamond('pen', uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-p-buy')?.addEventListener('click', () => { this.engine.buyAnimal(uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-o-harv')?.addEventListener('click', () => { this.engine.harvestOrchard(uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-o-rev')?.addEventListener('click', () => { this.engine.reviveOrchard(uid); this.renderCtxPopover(); });
+    document.getElementById('ctx-o-chop')?.addEventListener('click', () => { if (this.engine.chopOrchard(uid)) this.closeCtx(); });
+  }
+
+  // ==================== LEFT SLIDE-OUT GOLDEN SHOP DRAWER (EXACT HAY DAY FEEL!) ====================
+  renderShopDrawer(tab) {
+    this.shopTab = tab;
+    const st = this.engine.state;
+    const titleMap = {
+      animals: 'Chuồng & Vật Nuôi',
+      machines: 'Công Trình Sản Xuất',
+      trees: 'Cây Ăn Quả & Bụi',
+      decors: 'Đồ Trang Trí 3D',
+      land: 'Ô Đất & Mở Rộng',
+    };
+    document.getElementById('drawer-title').textContent = titleMap[tab] || 'Cửa Hàng';
+    this.elShopDrawer.querySelectorAll('.drawer-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.dtab === tab);
+      b.onclick = () => this.renderShopDrawer(b.dataset.dtab);
+    });
+
+    const listEl = document.getElementById('drawer-list');
+    let itemsHtml = '';
+    if (tab === 'land') {
+      const plotCost = 35 + st.plots.length * 10;
+      itemsHtml += `<button class="shop-card" data-place="plot:plot">
+        <div class="sc-ico">🟫</div><div class="sc-name">Ô Đất Mới</div><div class="sc-price">🪙 ${plotCost}</div>
+      </button>`;
+      for (const z of LAND_ZONES) {
+        const owned = st.unlockedZones.includes(z.id);
+        itemsHtml += `<button class="shop-card ${owned ? 'owned' : ''}" data-zone="${z.id}" ${owned ? 'disabled' : ''}>
+          <div class="sc-ico">🗺️</div><div class="sc-name">${esc(z.name)}</div>
+          <div class="sc-price">${owned ? 'Đã mở' : `Lv.${z.unlockLevel} · 🪙 ${z.costCoins}`}</div>
+        </button>`;
+      }
+    } else if (tab === 'animals') {
+      itemsHtml = ANIMALS.map((a) => {
+        const locked = a.unlockLevel > st.level;
+        return `<button class="shop-card ${locked ? 'locked' : ''}" data-place="pen:${a.id}" ${locked ? 'disabled' : ''}>
+          <div class="sc-ico">🐾</div><div class="sc-name">Chuồng ${esc(a.name)}</div>
+          <div class="sc-price">${locked ? `🔒 Cấp ${a.unlockLevel}` : `🪙 ${a.penCost}`}</div>
+        </button>`;
+      }).join('');
+    } else if (tab === 'machines') {
+      itemsHtml = MACHINES.map((m) => {
+        const owned = st.machines.some((x) => x.machineId === m.id);
+        const locked = m.unlockLevel > st.level;
+        return `<button class="shop-card ${owned || locked ? 'locked' : ''}" data-place="machine:${m.id}" ${owned || locked ? 'disabled' : ''}>
+          <div class="sc-ico">🏭</div><div class="sc-name">${esc(m.name)}</div>
+          <div class="sc-price">${owned ? '✓ Đã có' : locked ? `🔒 Cấp ${m.unlockLevel}` : `🪙 ${m.cost}`}</div>
+        </button>`;
+      }).join('');
+    } else if (tab === 'trees') {
+      const all = [...FRUIT_TREES.map((t) => ({ ...t, k: 'tree', ico: '🌳' })), ...BUSHES.map((b) => ({ ...b, k: 'bush', ico: '🫐' }))];
+      itemsHtml = all.map((x) => {
+        const locked = x.unlockLevel > st.level;
+        return `<button class="shop-card ${locked ? 'locked' : ''}" data-place="${x.k}:${x.id}" ${locked ? 'disabled' : ''}>
+          <div class="sc-ico">${x.ico}</div><div class="sc-name">${esc(x.name)}</div>
+          <div class="sc-price">${locked ? `🔒 Cấp ${x.unlockLevel}` : `🪙 ${x.buyCost}`}</div>
+        </button>`;
+      }).join('');
+    } else if (tab === 'decors') {
+      itemsHtml = DECORATIONS.map((d) => {
+        const locked = d.unlockLevel > st.level;
+        return `<button class="shop-card ${locked ? 'locked' : ''}" data-place="decor:${d.id}" ${locked ? 'disabled' : ''}>
+          <div class="sc-ico">🌿</div><div class="sc-name">${esc(d.name)}</div>
+          <div class="sc-price">${locked ? `🔒 Cấp ${d.unlockLevel}` : `🪙 ${d.cost}`}</div>
+        </button>`;
+      }).join('');
+    }
+
+    listEl.innerHTML = itemsHtml;
+    listEl.querySelectorAll('[data-place]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const [kind, id] = b.dataset.place.split(':');
+        this.closeShopDrawer();
+        this.scene3d.startPlacement({ kind, id });
+        document.getElementById('place-banner')?.classList.add('visible');
+      });
+    });
+    listEl.querySelectorAll('[data-zone]').forEach((b) => {
+      b.addEventListener('click', () => { this.engine.unlockLandZone(b.dataset.zone); this.renderShopDrawer('land'); });
+    });
+  }
+
+  // ==================== HUD & MODALS ====================
+  renderHUD() {
+    const st = this.engine.state;
+    const xpNeed = xpRequiredForLevel(st.level);
+    document.getElementById('hud-level-num').textContent = st.level;
+    document.getElementById('hud-xp-fill').style.width = `${Math.min(100, (st.xp / xpNeed) * 100)}%`;
+    document.getElementById('hud-coins').textContent = st.coins.toLocaleString('vi-VN');
+    document.getElementById('hud-diamonds').textContent = st.diamonds.toLocaleString('vi-VN');
+    document.getElementById('hud-silo').textContent = `${this.engine.getUsedStorage('silo')}/${st.siloCap}`;
+    document.getElementById('hud-barn').textContent = `${this.engine.getUsedStorage('barn')}/${st.barnCap}`;
   }
 
   showToast(text, kind = 'info') {
@@ -106,81 +479,28 @@ export class FarmUI {
     div.className = `toast ${kind}`;
     div.textContent = text;
     this.elToasts.appendChild(div);
-    setTimeout(() => {
-      div.classList.add('fade-out');
-      setTimeout(() => div.remove(), 260);
-    }, 2800);
+    setTimeout(() => { div.classList.add('fade-out'); setTimeout(() => div.remove(), 260); }, 2600);
   }
 
   showLevelUp(ev) {
+    this.closeCtx();
+    this.activeModal = { type: 'levelup' };
+    this.elModalTitle.textContent = `🎉 Lên Cấp ${ev.level}!`;
     const unlockedHtml = ev.unlocked.length
       ? `<div class="unlock-list">${ev.unlocked.map((u) => `<span class="chip">${esc(u)}</span>`).join('')}</div>`
-      : '<p class="muted">Tiếp tục trồng trọt và chế biến để mở thêm nhiều công trình mới!</p>';
-    this.activeModal = { type: 'levelup' };
-    this.elModalTitle.textContent = `🎉 Chúc mừng lên Cấp ${ev.level}!`;
+      : '<p class="muted">Tiếp tục phát triển nông trại để mở thêm nhiều công trình mới!</p>';
     this.elModalBody.innerHTML = `
-      <div class="levelup-hero">
-        <div class="levelup-num">CẤP ${ev.level}</div>
-        <div class="levelup-bonus">+${ev.bonusCoins} Xu · +${ev.bonusDiamonds} Kim Cương</div>
-      </div>
-      <h4>Nội dung vừa mở khóa</h4>
-      ${unlockedHtml}
-      <div class="modal-footer"><button class="btn primary" id="btn-lu-ok">Tuyệt vời!</button></div>
+      <div class="levelup-hero"><div class="levelup-num">CẤP ${ev.level}</div><div>+${ev.bonusCoins} Xu · +${ev.bonusDiamonds} 💎</div></div>
+      <h4>Vừa mở khóa</h4>${unlockedHtml}
+      <div class="modal-footer"><button class="hd-btn green" id="btn-lu-ok">Tiếp tục</button></div>
     `;
     this.elModalBg.classList.add('open');
     document.getElementById('btn-lu-ok')?.addEventListener('click', () => this.closeModal());
   }
 
-  renderHUD() {
-    const st = this.engine.state;
-    const xpNeed = xpRequiredForLevel(st.level);
-    document.getElementById('hud-farm-name').textContent = st.farmName;
-    document.getElementById('hud-level').textContent = `Lv.${st.level}`;
-    document.getElementById('hud-xp-fill').style.width = `${Math.min(100, (st.xp / xpNeed) * 100)}%`;
-    document.getElementById('hud-xp-text').textContent = `${st.xp}/${xpNeed} XP`;
-    document.getElementById('hud-coins').textContent = st.coins.toLocaleString('vi-VN');
-    document.getElementById('hud-diamonds').textContent = st.diamonds.toLocaleString('vi-VN');
-    document.getElementById('hud-silo').textContent = `${this.engine.getUsedStorage('silo')}/${st.siloCap}`;
-    document.getElementById('hud-barn').textContent = `${this.engine.getUsedStorage('barn')}/${st.barnCap}`;
-
-    const editBtn = document.getElementById('btn-toggle-edit');
-    if (editBtn) editBtn.classList.toggle('active', !!st.editMode);
-    document.body.classList.toggle('edit-mode', !!st.editMode);
-  }
-
-  renderToolBar() {
-    const bar = document.getElementById('tool-strip');
-    if (!bar) return;
-    const st = this.engine.state;
-    const unlockedCrops = CROPS.filter((c) => c.unlockLevel <= st.level);
-
-    let html = `
-      <button class="tool-pill ${st.selectedTool === 'harvest' ? 'active' : ''}" data-tool="harvest">
-        <span>🌾</span><span>Thu hoạch</span>
-      </button>
-    `;
-    for (const c of unlockedCrops) {
-      const qty = st.inv[c.id] || 0;
-      const active = st.selectedTool === `plant:${c.id}`;
-      html += `
-        <button class="tool-pill ${active ? 'active' : ''}" data-tool="plant:${c.id}" title="${esc(c.name)} (${c.growSec}s)">
-          <span class="dot" style="background:${c.color}"></span>
-          <span>${esc(c.name)}</span>
-          <span class="badge-qty">${qty}</span>
-        </button>
-      `;
-    }
-    bar.innerHTML = html;
-    bar.querySelectorAll('[data-tool]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        st.selectedTool = btn.dataset.tool;
-        SFX.tap();
-        this.renderToolBar();
-      });
-    });
-  }
-
   openModal(type, id = null, tab = null) {
+    this.closeCtx();
+    this.closeShopDrawer();
     this.activeModal = { type, id, tab };
     this.renderActiveModal();
     this.elModalBg.classList.add('open');
@@ -191,525 +511,215 @@ export class FarmUI {
     this.elModalBg.classList.remove('open');
   }
 
-  refreshModalIfOpen() {
-    if (this.activeModal && this.activeModal.type !== 'levelup') {
-      this.renderActiveModal();
-    }
+  refreshLiveViews() {
+    if (this.activeCtx) this.renderCtxPopover();
+    if (this.activeModal && this.activeModal.type !== 'levelup') this.renderActiveModal();
   }
 
   renderActiveModal() {
     if (!this.activeModal) return;
-    const { type, id, tab } = this.activeModal;
-    if (type === 'machine') return this.renderMachineModal(id);
-    if (type === 'pen') return this.renderPenModal(id);
-    if (type === 'orchard') return this.renderOrchardModal(id);
-    if (type === 'build') return this.renderBuildModal(tab || 'plots');
+    const { type, tab } = this.activeModal;
     if (type === 'orders') return this.renderOrdersModal(tab || 'truck');
     if (type === 'storage') return this.renderStorageModal(tab || 'silo');
     if (type === 'activities') return this.renderActivitiesModal(tab || 'quests');
     if (type === 'settings') return this.renderSettingsModal();
   }
 
-  // ==================== MACHINE MODAL ====================
-  renderMachineModal(uid) {
-    const m = this.engine.state.machines.find((x) => x.uid === uid);
-    if (!m) return this.closeModal();
-    const meta = MACHINE_BY_ID[m.machineId];
-    const recipes = RECIPES.filter((r) => r.machineId === m.machineId);
-    const now = Date.now();
-    this.elModalTitle.textContent = `🏭 ${meta.name} (${m.queue.length}/${m.slots} ô)`;
-
-    const readyHtml = m.ready.length
-      ? `<div class="panel-box highlight">
-          <div><strong>Thành phẩm sẵn sàng:</strong> ${m.ready.map((rid) => esc(RECIPE_BY_ID[rid]?.name || rid)).join(', ')}</div>
-          <button class="btn primary" id="btn-m-collect">Thu hoạch tất cả (${m.ready.length})</button>
-        </div>`
-      : '';
-
-    const queueHtml = m.queue.length
-      ? m.queue.map((q, idx) => {
-          const rec = RECIPE_BY_ID[q.recipeId];
-          const rem = Math.max(0, Math.ceil((q.finishAt - now) / 1000));
-          const pct = idx === 0 ? Math.min(100, Math.max(0, (1 - rem / q.timeSec) * 100)) : 0;
-          return `<div class="queue-item">
-            <div class="row-between"><span>${idx === 0 ? '⚙️ Đang làm' : '⏳ Chờ'}: <strong>${esc(rec.name)}</strong></span><span>${rem}s</span></div>
-            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
-          </div>`;
-        }).join('')
-      : '<div class="muted">Hàng đợi đang trống. Chọn sản phẩm bên dưới để bắt đầu chế biến.</div>';
-
-    const recHtml = recipes.map((r) => {
-      const locked = r.unlockLevel > this.engine.state.level;
-      const ingParts = Object.entries(r.ingredients).map(([iid, need]) => {
-        const have = this.engine.state.inv[iid] || 0;
-        return `<span class="${have >= need ? 'ok-txt' : 'err-txt'}">${esc(ALL_ITEMS[iid]?.name || iid)} ${have}/${need}</span>`;
-      }).join(' · ');
-      return `<div class="card-row">
-        <div>
-          <strong>${esc(r.name)}</strong> ${r.yieldQty > 1 ? `<span class="tag">x${r.yieldQty}</span>` : ''}
-          <div class="sub">${ingParts} · ⏱️ ${r.timeSec}s · +${r.xp} XP</div>
-        </div>
-        <button class="btn ${locked ? 'disabled' : 'primary'}" data-craft="${r.id}" ${locked ? 'disabled' : ''}>
-          ${locked ? `Cấp ${r.unlockLevel}` : 'Sản xuất'}
-        </button>
-      </div>`;
-    }).join('');
-
-    this.elModalBody.innerHTML = `
-      ${readyHtml}
-      <div class="panel-box">
-        <div class="row-between">
-          <strong>Hàng đợi sản xuất (${m.queue.length}/${m.slots})</strong>
-          ${m.slots < meta.maxSlots ? `<button class="btn sm accent" id="btn-m-slot">+1 Ô (${meta.slotUpgradeDiamonds} 💎)</button>` : '<span class="tag">Tối đa</span>'}
-        </div>
-        ${queueHtml}
-      </div>
-      <h4>Danh sách công thức</h4>
-      <div class="stack">${recHtml}</div>
-    `;
-
-    document.getElementById('btn-m-collect')?.addEventListener('click', () => { this.engine.collectMachine(uid); this.renderMachineModal(uid); });
-    document.getElementById('btn-m-slot')?.addEventListener('click', () => { this.engine.upgradeMachineSlot(uid); this.renderMachineModal(uid); });
-    this.elModalBody.querySelectorAll('[data-craft]').forEach((b) => {
-      b.addEventListener('click', () => { this.engine.startProduction(uid, b.dataset.craft); this.renderMachineModal(uid); });
-    });
-  }
-
-  // ==================== ANIMAL PEN MODAL ====================
-  renderPenModal(uid) {
-    const pen = this.engine.state.pens.find((p) => p.uid === uid);
-    if (!pen) return this.closeModal();
-    const meta = ANIMAL_BY_ID[pen.animalId];
-    const feedHave = this.engine.state.inv[meta.feedId] || 0;
-    const prodHave = this.engine.state.inv[meta.productId] || 0;
-    const now = Date.now();
-    this.elModalTitle.textContent = `🐾 Chuồng ${meta.name} (${pen.animals.length}/4)`;
-
-    const stageLabels = ['Con non', 'Đang lớn', 'Trưởng thành'];
-    const listHtml = pen.animals.map((a, i) => {
-      let stText = 'Đang đói — cần cho ăn';
-      if (a.status === 'eating') stText = '🍽️ Đang ăn thức ăn...';
-      else if (a.status === 'producing') {
-        const rem = Math.max(1, Math.ceil((meta.prodSec * 1000 - (now - a.stateAt)) / 1000));
-        stText = `⏳ Đang tạo ${meta.productName} (${rem}s)`;
-      } else if (a.status === 'ready') stText = `✨ Đã có ${meta.productName} — bấm thu hoạch!`;
-      return `<div class="card-row">
-        <div>
-          <strong>${esc(meta.name)} #${i + 1}</strong> <span class="tag">${stageLabels[a.stage] || 'Trưởng thành'}</span>
-          <div class="sub">${stText}</div>
-        </div>
-        ${a.status === 'hungry' ? `<button class="btn primary sm" data-feed="${a.uid}">Cho ăn</button>` : ''}
-        ${a.status === 'ready' ? `<button class="btn accent sm" data-harv="${a.uid}">Thu hoạch</button>` : ''}
-      </div>`;
-    }).join('') || '<div class="muted">Chuồng chưa có vật nuôi nào.</div>';
-
-    this.elModalBody.innerHTML = `
-      <div class="panel-box row-between">
-        <div>
-          <div><strong>Thức ăn (${esc(meta.feedName)}):</strong> ${feedHave} trong kho</div>
-          <div><strong>Sản phẩm (${esc(meta.productName)}):</strong> ${prodHave} trong kho</div>
-        </div>
-        <div class="btn-group">
-          <button class="btn primary sm" id="btn-p-feedall">Cho ăn tất cả</button>
-          <button class="btn accent sm" id="btn-p-harvall">Thu tất cả</button>
-        </div>
-      </div>
-      <div class="stack">${listHtml}</div>
-      <div class="modal-footer">
-        <button class="btn primary" id="btn-p-buy" ${pen.animals.length >= 4 ? 'disabled' : ''}>
-          + Mua thêm ${esc(meta.name)} (${meta.animalCost} Xu)
-        </button>
-      </div>
-    `;
-
-    document.getElementById('btn-p-feedall')?.addEventListener('click', () => { this.engine.feedAnimal(uid); this.renderPenModal(uid); });
-    document.getElementById('btn-p-harvall')?.addEventListener('click', () => { this.engine.harvestPen(uid); this.renderPenModal(uid); });
-    document.getElementById('btn-p-buy')?.addEventListener('click', () => { this.engine.buyAnimal(uid); this.renderPenModal(uid); });
-    this.elModalBody.querySelectorAll('[data-feed]').forEach((b) => b.addEventListener('click', () => { this.engine.feedAnimal(uid, b.dataset.feed); this.renderPenModal(uid); }));
-    this.elModalBody.querySelectorAll('[data-harv]').forEach((b) => b.addEventListener('click', () => { this.engine.harvestPen(uid, b.dataset.harv); this.renderPenModal(uid); }));
-  }
-
-  // ==================== ORCHARD (TREE / BUSH) MODAL ====================
-  renderOrchardModal(uid) {
-    const orch = this.engine.state.orchards.find((o) => o.uid === uid);
-    if (!orch) return this.closeModal();
-    const meta = orch.kind === 'tree' ? TREE_BY_ID[orch.speciesId] : BUSH_BY_ID[orch.speciesId];
-    const prog = this.engine.getOrchardProgress(orch);
-    const toolName = ALL_ITEMS[meta.chopTool].name;
-    const toolHave = this.engine.state.inv[meta.chopTool] || 0;
-    this.elModalTitle.textContent = `🌳 ${meta.name}`;
-
-    this.elModalBody.innerHTML = `
-      <div class="panel-box">
-        <div><strong>Sản phẩm:</strong> ${esc(meta.productName)} (+2 mỗi vụ)</div>
-        <div><strong>Đã khai thác:</strong> ${orch.harvestsDone}/${meta.maxHarvests} vụ</div>
-        <div><strong>Trạng thái:</strong> ${orch.withered ? '🍂 Cây đã héo' : prog.ready ? '✨ Sẵn sàng thu hoạch!' : `⏳ Còn ${prog.remainSec} giây`}</div>
-      </div>
-      <div class="btn-group">
-        ${!orch.withered && prog.ready ? '<button class="btn primary" id="btn-o-harv">🍎 Thu hoạch ngay</button>' : ''}
-        ${orch.withered && !orch.revived && meta.canRevive ? '<button class="btn accent" id="btn-o-revive">💚 Hồi sinh (thêm 1 vụ)</button>' : ''}
-        ${orch.withered ? `<button class="btn danger" id="btn-o-chop">🪓 Chặt bỏ (cần 1 ${esc(toolName)}, đang có ${toolHave})</button>` : ''}
-      </div>
-    `;
-
-    document.getElementById('btn-o-harv')?.addEventListener('click', () => { this.engine.harvestOrchard(uid); this.renderOrchardModal(uid); });
-    document.getElementById('btn-o-revive')?.addEventListener('click', () => { this.engine.reviveOrchard(uid); this.renderOrchardModal(uid); });
-    document.getElementById('btn-o-chop')?.addEventListener('click', () => { if (this.engine.chopOrchard(uid)) this.closeModal(); });
-  }
-
-  // ==================== BUILD / SHOP MODAL ====================
-  renderBuildModal(tab) {
-    this.activeModal.tab = tab;
-    const st = this.engine.state;
-    this.elModalTitle.textContent = '🏗️ Cửa Hàng Xây Dựng & Mở Rộng';
-    const tabs = [
-      ['plots', 'Đất & Mở Rộng'],
-      ['trees', `Cây & Bụi (${FRUIT_TREES.length + BUSHES.length})`],
-      ['animals', `Chuồng (${ANIMALS.length})`],
-      ['machines', `Máy Móc (${MACHINES.length})`],
-      ['decors', `Trang Trí (${DECORATIONS.length})`],
-    ];
-    let content = '';
-
-    if (tab === 'plots') {
-      const maxPlots = 12 + (st.level - 1) * 3 + st.unlockedZones.length * 4;
-      const plotCost = 35 + st.plots.length * 10;
-      content = `
-        <div class="card-row">
-          <div><strong>Ô đất canh tác mới</strong><div class="sub">Hiện có ${st.plots.length}/${maxPlots} ô đất</div></div>
-          <button class="btn primary" id="btn-buy-plot">Mua (${plotCost} Xu)</button>
-        </div>
-        <h4>Mở rộng khu vực nông trại</h4>
-        ${LAND_ZONES.map((z) => {
-          const owned = st.unlockedZones.includes(z.id);
-          return `<div class="card-row">
-            <div><strong>🗺️ ${esc(z.name)}</strong><div class="sub">Cấp ${z.unlockLevel} · +${z.bonusPlots} giới hạn ô đất · Cần ${z.reqDeed} Sổ Đỏ, ${z.reqMallet} Vồ Gỗ</div></div>
-            <button class="btn ${owned ? 'disabled' : 'primary'}" data-zone="${z.id}" ${owned ? 'disabled' : ''}>${owned ? 'Đã mở' : `${z.costCoins} Xu`}</button>
-          </div>`;
-        }).join('')}
-      `;
-    } else if (tab === 'trees') {
-      content = [
-        ...FRUIT_TREES.map((t) => ({ ...t, kind: 'tree' })),
-        ...BUSHES.map((b) => ({ ...b, kind: 'bush' })),
-      ].map((x) => {
-        const locked = x.unlockLevel > st.level;
-        return `<div class="card-row">
-          <div><strong>${esc(x.name)}</strong><div class="sub">Thu ${esc(x.productName)} (${x.maxHarvests} vụ) · ${x.growSec}s</div></div>
-          <button class="btn ${locked ? 'disabled' : 'primary'}" data-orch="${x.kind}:${x.id}" ${locked ? 'disabled' : ''}>${locked ? `Cấp ${x.unlockLevel}` : `${x.buyCost} Xu`}</button>
-        </div>`;
-      }).join('');
-    } else if (tab === 'animals') {
-      content = ANIMALS.map((a) => {
-        const locked = a.unlockLevel > st.level;
-        return `<div class="card-row">
-          <div><strong>Chuồng ${esc(a.name)}</strong><div class="sub">Ăn ${esc(a.feedName)} → Tạo ${esc(a.productName)} (${a.prodSec}s)</div></div>
-          <button class="btn ${locked ? 'disabled' : 'primary'}" data-pen="${a.id}" ${locked ? 'disabled' : ''}>${locked ? `Cấp ${a.unlockLevel}` : `${a.penCost} Xu`}</button>
-        </div>`;
-      }).join('');
-    } else if (tab === 'machines') {
-      content = MACHINES.map((m) => {
-        const owned = st.machines.some((x) => x.machineId === m.id);
-        const locked = m.unlockLevel > st.level;
-        return `<div class="card-row">
-          <div><strong>${esc(m.name)}</strong><div class="sub">Nhóm: ${esc(m.group)} · Mở ở Cấp ${m.unlockLevel}</div></div>
-          <button class="btn ${owned || locked ? 'disabled' : 'primary'}" data-mach="${m.id}" ${owned || locked ? 'disabled' : ''}>${owned ? 'Đã sở hữu' : locked ? `Cấp ${m.unlockLevel}` : `${m.cost} Xu`}</button>
-        </div>`;
-      }).join('');
-    } else if (tab === 'decors') {
-      content = DECORATIONS.map((d) => {
-        const locked = d.unlockLevel > st.level;
-        return `<div class="card-row">
-          <div><strong>${esc(d.name)}</strong><div class="sub">Nhóm: ${esc(d.group)} · 3D GLB</div></div>
-          <button class="btn ${locked ? 'disabled' : 'primary'}" data-dec="${d.id}" ${locked ? 'disabled' : ''}>${locked ? `Cấp ${d.unlockLevel}` : `${d.cost} Xu`}</button>
-        </div>`;
-      }).join('');
-    }
-
-    this.elModalBody.innerHTML = `
-      <div class="tabs">${tabs.map(([k, lbl]) => `<button class="tab-btn ${tab === k ? 'active' : ''}" data-tab="${k}">${lbl}</button>`).join('')}</div>
-      <div class="stack">${content}</div>
-    `;
-
-    this.elModalBody.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => this.renderBuildModal(b.dataset.tab)));
-    document.getElementById('btn-buy-plot')?.addEventListener('click', () => { this.engine.buyNewPlot(); this.renderBuildModal('plots'); });
-    this.elModalBody.querySelectorAll('[data-zone]').forEach((b) => b.addEventListener('click', () => { this.engine.unlockLandZone(b.dataset.zone); this.renderBuildModal('plots'); }));
-    this.elModalBody.querySelectorAll('[data-orch]').forEach((b) => b.addEventListener('click', () => { const [k, id] = b.dataset.orch.split(':'); this.engine.buyOrchard(k, id); this.renderBuildModal('trees'); }));
-    this.elModalBody.querySelectorAll('[data-pen]').forEach((b) => b.addEventListener('click', () => { this.engine.buyPen(b.dataset.pen); this.renderBuildModal('animals'); }));
-    this.elModalBody.querySelectorAll('[data-mach]').forEach((b) => b.addEventListener('click', () => { this.engine.buyMachine(b.dataset.mach); this.renderBuildModal('machines'); }));
-    this.elModalBody.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => { this.engine.buyDecoration(b.dataset.dec); this.renderBuildModal('decors'); }));
-  }
-
-  // ==================== ORDERS & SALES MODAL ====================
   renderOrdersModal(tab) {
     this.activeModal.tab = tab;
     const st = this.engine.state;
-    this.elModalTitle.textContent = '🚚 Đơn Hàng & Giao Thương';
-    const tabs = [
-      ['truck', '🚚 Xe Tải'],
-      ['boat', '🚢 Tàu Thủy'],
-      ['shop', '🏪 Cửa Hàng Ven Đường'],
-      ['visitor', '🧑‍🌾 Khách Ghé Thăm'],
-    ];
+    this.elModalTitle.textContent = tab === 'truck' ? '📋 Đơn Hàng Xe Tải' : tab === 'boat' ? '🚢 Bến Tàu Thủy' : tab === 'shop' ? '🏪 Cửa Hàng Ven Đường' : '🧑‍🌾 Khách Ghé Thăm';
+    const tabs = [['truck', '🚚 Xe Tải'], ['boat', '🚢 Tàu Thủy'], ['shop', '🏪 Cửa Hàng'], ['visitor', '🧑‍🌾 Khách']];
     let content = '';
 
     if (tab === 'truck') {
-      content = st.truckOrders.map((o) => {
-        const can = Object.entries(o.req).every(([id, q]) => (st.inv[id] || 0) >= q);
-        const reqTxt = Object.entries(o.req).map(([id, q]) => {
-          const have = st.inv[id] || 0;
-          return `<span class="${have >= q ? 'ok-txt' : 'err-txt'}">${esc(ALL_ITEMS[id]?.name || id)} ${have}/${q}</span>`;
-        }).join(' · ');
-        return `<div class="card-row">
-          <div><strong>${esc(o.customer)}</strong><div class="sub">${reqTxt}</div><div class="sub">Thưởng: 🪙 ${o.rewardCoins} Xu · ⭐ ${o.rewardXp} XP</div></div>
-          <div class="btn-group">
-            <button class="btn ${can ? 'primary' : 'disabled'} sm" data-truck="${o.id}">Giao hàng</button>
-            <button class="btn sm" data-trash="${o.id}">Đổi đơn</button>
-          </div>
-        </div>`;
-      }).join('');
+      if (!this.selectedTruckOrderId || !st.truckOrders.some((o) => o.id === this.selectedTruckOrderId)) {
+        this.selectedTruckOrderId = st.truckOrders[0]?.id || null;
+      }
+      const sel = st.truckOrders.find((o) => o.id === this.selectedTruckOrderId) || st.truckOrders[0];
+      const canSel = sel && Object.entries(sel.req).every(([id, q]) => (st.inv[id] || 0) >= q);
+      content = `<div class="cork-layout">
+        <div class="cork-notes">
+          ${st.truckOrders.map((o) => {
+            const ok = Object.entries(o.req).every(([id, q]) => (st.inv[id] || 0) >= q);
+            return `<button class="note-card ${o.id === sel?.id ? 'active' : ''} ${ok ? 'ready' : ''}" data-selo="${o.id}">
+              <div class="pin">📌</div>
+              <div class="note-val">🪙 ${o.rewardCoins}</div>
+              <div class="note-xp">⭐ ${o.rewardXp}</div>
+            </button>`;
+          }).join('')}
+        </div>
+        <div class="cork-detail">
+          ${sel ? `
+            <h4>${esc(sel.customer)}</h4>
+            <div class="sub">🪙 ${sel.rewardCoins} Xu · ⭐ ${sel.rewardXp} XP</div>
+            <div class="stack" style="margin:10px 0">
+              ${Object.entries(sel.req).map(([id, q]) => {
+                const h = st.inv[id] || 0;
+                return `<div class="row-between"><span>${esc(ALL_ITEMS[id]?.name || id)}</span><strong class="${h >= q ? 'ok-txt' : 'err-txt'}">${h}/${q}</strong></div>`;
+              }).join('')}
+            </div>
+            <div class="btn-group">
+              <button class="hd-btn sm" data-trash="${sel.id}">🗑️ Xóa</button>
+              <button class="hd-btn ${canSel ? 'green' : 'disabled'}" data-send="${sel.id}">🚚 Gửi</button>
+            </div>
+          ` : ''}
+        </div>
+      </div>`;
     } else if (tab === 'boat') {
       if (st.boat.status === 'departed') {
         const rem = Math.max(1, Math.ceil((st.boat.departedUntil - Date.now()) / 1000));
-        content = `<div class="panel-box">🚢 Tàu thủy đang trên đường chở hàng. Tàu mới cập bến sau <strong>${rem} giây</strong>.</div>`;
+        content = `<div class="panel-box">🚢 Tàu đang giao hàng. Tàu mới cập bến sau <strong>${rem} giây</strong>.</div>`;
       } else {
-        const allFilled = st.boat.crates.every((c) => c.filled);
-        content = `
-          ${st.boat.crates.map((c, idx) => {
-            const have = st.inv[c.itemId] || 0;
-            return `<div class="card-row">
-              <div><strong>Thùng #${idx + 1}: ${esc(ALL_ITEMS[c.itemId]?.name)} x${c.qty}</strong><div class="sub">Trong kho: ${have} · Thưởng: ${c.rewardCoins} Xu + ${c.rewardXp} XP</div></div>
-              <button class="btn ${c.filled ? 'disabled' : 'primary'} sm" data-crate="${c.id}" ${c.filled ? 'disabled' : ''}>${c.filled ? '✓ Đã chất' : 'Chất hàng'}</button>
-            </div>`;
-          }).join('')}
-          <div class="modal-footer">
-            <button class="btn ${allFilled ? 'accent' : 'disabled'}" id="btn-boat-go" ${allFilled ? '' : 'disabled'}>🚢 Cho Tàu Rời Bến (+180 Xu, +45 XP)</button>
-          </div>
-        `;
+        const allF = st.boat.crates.every((c) => c.filled);
+        content = `${st.boat.crates.map((c, i) => `
+          <div class="card-row">
+            <div><strong>Thùng #${i + 1}: ${esc(ALL_ITEMS[c.itemId]?.name)} x${c.qty}</strong><div class="sub">Có: ${st.inv[c.itemId] || 0} · +${c.rewardCoins} Xu, +${c.rewardXp} XP</div></div>
+            <button class="hd-btn ${c.filled ? 'disabled' : 'green'} sm" data-crate="${c.id}" ${c.filled ? 'disabled' : ''}>${c.filled ? '✓ Đã chất' : 'Chất hàng'}</button>
+          </div>`).join('')}
+          <div class="modal-footer"><button class="hd-btn ${allF ? 'gold' : 'disabled'}" id="btn-boat-go" ${allF ? '' : 'disabled'}>🚢 Cho Tàu Rời Bến (+180 Xu)</button></div>`;
       }
     } else if (tab === 'shop') {
       const sellable = Object.entries(st.inv).filter(([id, q]) => q > 0 && ALL_ITEMS[id]);
-      const opts = sellable.map(([id, q]) => `<option value="${id}">${esc(ALL_ITEMS[id].name)} (có ${q}) — ~${ALL_ITEMS[id].sellPrice} Xu/cái</option>`).join('');
-      const stallsHtml = st.roadsideShop.map((sl, i) => {
-        if (!sl) return `<div class="card-row"><div><strong>Quầy #${i + 1}</strong><div class="sub">Đang trống</div></div><button class="btn primary sm" data-sellslot="${i}">Bày bán</button></div>`;
-        return `<div class="card-row">
-          <div><strong>Quầy #${i + 1}: ${esc(ALL_ITEMS[sl.itemId]?.name)} x${sl.qty}</strong><div class="sub">Giá: ${sl.price} Xu · ${sl.sold ? '✅ Đã có khách mua!' : '⏳ Đang chờ khách...'}</div></div>
-          ${sl.sold ? `<button class="btn accent sm" data-claimslot="${i}">Thu ${sl.price} Xu</button>` : '<span class="tag">Đang bán</span>'}
-        </div>`;
-      }).join('');
-      const neighborHtml = st.neighborShop.map((n) => `
-        <div class="card-row">
-          <div><strong>${esc(n.seller)} bán ${esc(ALL_ITEMS[n.itemId]?.name)} x${n.qty}</strong><div class="sub">Giá: ${n.price} Xu</div></div>
-          <button class="btn ${n.bought ? 'disabled' : 'primary'} sm" data-buy="${n.id}" ${n.bought ? 'disabled' : ''}>${n.bought ? 'Đã mua' : 'Mua ngay'}</button>
-        </div>`).join('');
-
+      const opts = sellable.map(([id, q]) => `<option value="${id}">${esc(ALL_ITEMS[id].name)} (có ${q})</option>`).join('');
       content = `
-        <div class="panel-box">
-          <div class="row-between">
-            <select id="shop-item-sel" class="inp">${opts || '<option value="">Kho trống</option>'}</select>
-            <input id="shop-qty-inp" class="inp sm" type="number" min="1" value="1" />
-          </div>
-        </div>
-        ${stallsHtml}
+        <div class="panel-box row-between"><select id="shop-item-sel" class="inp">${opts || '<option value="">Kho trống</option>'}</select><input id="shop-qty-inp" class="inp sm" type="number" min="1" value="1" /></div>
+        ${st.roadsideShop.map((sl, i) => !sl
+          ? `<div class="card-row"><div><strong>Quầy #${i + 1}</strong><div class="sub">Trống</div></div><button class="hd-btn green sm" data-sell="${i}">Bày bán</button></div>`
+          : `<div class="card-row"><div><strong>${esc(ALL_ITEMS[sl.itemId]?.name)} x${sl.qty}</strong><div class="sub">${sl.price} Xu · ${sl.sold ? '✅ Đã bán' : '⏳ Chờ khách'}</div></div>${sl.sold ? `<button class="hd-btn gold sm" data-claim="${i}">Thu ${sl.price}🪙</button>` : '<span class="tag">Đang bán</span>'}</div>`
+        ).join('')}
         <h4>Chợ hàng xóm</h4>
-        ${neighborHtml}
+        ${st.neighborShop.map((n) => `<div class="card-row"><div><strong>${esc(n.seller)}: ${esc(ALL_ITEMS[n.itemId]?.name)} x${n.qty}</strong><div class="sub">${n.price} Xu</div></div><button class="hd-btn ${n.bought ? 'disabled' : 'green'} sm" data-nb="${n.id}" ${n.bought ? 'disabled' : ''}>${n.bought ? 'Đã mua' : 'Mua'}</button></div>`).join('')}
       `;
     } else if (tab === 'visitor') {
       const v = st.visitor;
       if (v) {
-        const have = st.inv[v.itemId] || 0;
         content = `<div class="panel-box">
-          <div><strong>${esc(v.name)}</strong> muốn mua <strong>${v.qty} ${esc(ALL_ITEMS[v.itemId]?.name)}</strong> (bạn có ${have})</div>
-          <div class="sub">Trả giá: 🪙 ${v.offerCoins} Xu · ⭐ ${v.offerXp} XP</div>
-          <div class="btn-group" style="margin-top:10px">
-            <button class="btn primary" id="btn-vis-yes">Đồng ý bán</button>
-            <button class="btn" id="btn-vis-no">Từ chối</button>
-          </div>
+          <div><strong>${esc(v.name)}</strong> hỏi mua <strong>${v.qty} ${esc(ALL_ITEMS[v.itemId]?.name)}</strong> (bạn có ${st.inv[v.itemId] || 0})</div>
+          <div class="sub">Trả: 🪙 ${v.offerCoins} Xu · ⭐ ${v.offerXp} XP</div>
+          <div class="btn-group" style="margin-top:10px"><button class="hd-btn green" id="btn-vy">Bán ngay</button><button class="hd-btn" id="btn-vn">Từ chối</button></div>
         </div>`;
       }
     }
 
-    this.elModalBody.innerHTML = `
-      <div class="tabs">${tabs.map(([k, lbl]) => `<button class="tab-btn ${tab === k ? 'active' : ''}" data-tab="${k}">${lbl}</button>`).join('')}</div>
-      <div class="stack">${content}</div>
-    `;
-
+    this.elModalBody.innerHTML = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab-btn ${tab === k ? 'active' : ''}" data-tab="${k}">${l}</button>`).join('')}</div><div class="stack">${content}</div>`;
     this.elModalBody.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => this.renderOrdersModal(b.dataset.tab)));
-    this.elModalBody.querySelectorAll('[data-truck]').forEach((b) => b.addEventListener('click', () => { this.engine.fulfillTruckOrder(b.dataset.truck); this.renderOrdersModal('truck'); }));
+    this.elModalBody.querySelectorAll('[data-selo]').forEach((b) => b.addEventListener('click', () => { this.selectedTruckOrderId = b.dataset.selo; this.renderOrdersModal('truck'); }));
+    this.elModalBody.querySelectorAll('[data-send]').forEach((b) => b.addEventListener('click', () => { this.engine.fulfillTruckOrder(b.dataset.send); this.renderOrdersModal('truck'); }));
     this.elModalBody.querySelectorAll('[data-trash]').forEach((b) => b.addEventListener('click', () => { this.engine.trashTruckOrder(b.dataset.trash); this.renderOrdersModal('truck'); }));
     this.elModalBody.querySelectorAll('[data-crate]').forEach((b) => b.addEventListener('click', () => { this.engine.fillBoatCrate(b.dataset.crate); this.renderOrdersModal('boat'); }));
     document.getElementById('btn-boat-go')?.addEventListener('click', () => { this.engine.dispatchBoat(); this.renderOrdersModal('boat'); });
-    this.elModalBody.querySelectorAll('[data-sellslot]').forEach((b) => b.addEventListener('click', () => {
-      const itemId = document.getElementById('shop-item-sel')?.value;
-      const qty = Math.max(1, parseInt(document.getElementById('shop-qty-inp')?.value || '1', 10));
-      if (!itemId) return;
-      const price = Math.round((ALL_ITEMS[itemId]?.sellPrice || 10) * qty * 1.15);
-      this.engine.listRoadsideItem(Number(b.dataset.sellslot), itemId, qty, price);
+    this.elModalBody.querySelectorAll('[data-sell]').forEach((b) => b.addEventListener('click', () => {
+      const id = document.getElementById('shop-item-sel')?.value;
+      const q = Math.max(1, parseInt(document.getElementById('shop-qty-inp')?.value || '1', 10));
+      if (!id) return;
+      this.engine.listRoadsideItem(Number(b.dataset.sell), id, q, Math.round((ALL_ITEMS[id]?.sellPrice || 10) * q * 1.15));
       this.renderOrdersModal('shop');
     }));
-    this.elModalBody.querySelectorAll('[data-claimslot]').forEach((b) => b.addEventListener('click', () => { this.engine.claimRoadsideSlot(Number(b.dataset.claimslot)); this.renderOrdersModal('shop'); }));
-    this.elModalBody.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => { this.engine.buyNeighborItem(b.dataset.buy); this.renderOrdersModal('shop'); }));
-    document.getElementById('btn-vis-yes')?.addEventListener('click', () => { this.engine.respondVisitor(true); this.renderOrdersModal('visitor'); });
-    document.getElementById('btn-vis-no')?.addEventListener('click', () => { this.engine.respondVisitor(false); this.renderOrdersModal('visitor'); });
+    this.elModalBody.querySelectorAll('[data-claim]').forEach((b) => b.addEventListener('click', () => { this.engine.claimRoadsideSlot(Number(b.dataset.claim)); this.renderOrdersModal('shop'); }));
+    this.elModalBody.querySelectorAll('[data-nb]').forEach((b) => b.addEventListener('click', () => { this.engine.buyNeighborItem(b.dataset.nb); this.renderOrdersModal('shop'); }));
+    document.getElementById('btn-vy')?.addEventListener('click', () => { this.engine.respondVisitor(true); this.renderOrdersModal('visitor'); });
+    document.getElementById('btn-vn')?.addEventListener('click', () => { this.engine.respondVisitor(false); this.renderOrdersModal('visitor'); });
   }
 
-  // ==================== STORAGE (SILO & BARN) MODAL ====================
   renderStorageModal(tab) {
     this.activeModal.tab = tab;
     const used = this.engine.getUsedStorage(tab);
     const cap = this.engine.getCapacity(tab);
     const req = this.engine.getStorageUpgradeReq(tab);
-    this.elModalTitle.textContent = tab === 'silo' ? `🌾 Kho Silo (${used}/${cap})` : `📦 Kho Barn (${used}/${cap})`;
-
-    const items = Object.entries(this.engine.state.inv)
-      .filter(([id, q]) => q > 0 && ALL_ITEMS[id]?.storage === tab)
-      .sort((a, b) => b[1] - a[1]);
-
-    const reqTxt = Object.entries(req.items).map(([id, q]) => {
-      const have = this.engine.state.inv[id] || 0;
-      return `<span class="${have >= q ? 'ok-txt' : 'err-txt'}">${esc(ALL_ITEMS[id]?.name)} ${have}/${q}</span>`;
-    }).join(' · ');
+    this.elModalTitle.textContent = tab === 'silo' ? `Sức chứa Tháp nông sản: ${used}/${cap}` : `Sức chứa Kho vật phẩm: ${used}/${cap}`;
+    const items = Object.entries(this.engine.state.inv).filter(([id, q]) => q > 0 && ALL_ITEMS[id]?.storage === tab).sort((a, b) => b[1] - a[1]);
 
     this.elModalBody.innerHTML = `
       <div class="tabs">
-        <button class="tab-btn ${tab === 'silo' ? 'active' : ''}" data-tab="silo">🌾 Kho Silo (Nông sản)</button>
-        <button class="tab-btn ${tab === 'barn' ? 'active' : ''}" data-tab="barn">📦 Kho Barn (Hàng hóa)</button>
-      </div>
-      <div class="panel-box row-between">
-        <div><strong>Nâng cấp +${req.addCap} sức chứa</strong><div class="sub">${reqTxt} · ${req.coins} Xu</div></div>
-        <button class="btn primary sm" id="btn-up-store">Nâng cấp</button>
+        <button class="tab-btn ${tab === 'silo' ? 'active' : ''}" data-tab="silo">🌾 Tháp Nông Sản (Silo)</button>
+        <button class="tab-btn ${tab === 'barn' ? 'active' : ''}" data-tab="barn">📦 Kho Vật Phẩm (Barn)</button>
       </div>
       <div class="grid-items">
-        ${items.map(([id, q]) => `<div class="inv-tile"><strong>${esc(ALL_ITEMS[id].name)}</strong><span class="badge-qty">x${q}</span></div>`).join('') || '<div class="muted">Kho đang trống.</div>'}
+        ${items.map(([id, q]) => `<div class="inv-tile"><strong>${esc(ALL_ITEMS[id].name)}</strong><span class="q">${q}</span></div>`).join('') || '<div class="muted">Kho trống.</div>'}
+      </div>
+      <div class="upgrade-box">
+        <div class="sub">Tăng sức chứa lên <strong>${cap + req.addCap}</strong> (${req.coins} Xu):</div>
+        <div class="up-mats">
+          ${Object.entries(req.items).map(([id, q]) => {
+            const h = this.engine.state.inv[id] || 0;
+            return `<div class="up-mat"><span>${esc(ALL_ITEMS[id].name)}</span><strong>${h}/${q}</strong><span>${h >= q ? '✅' : '❌'}</span></div>`;
+          }).join('')}
+        </div>
+        <button class="hd-btn gold" id="btn-up-store">Tăng sức chứa</button>
       </div>
     `;
-
     this.elModalBody.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => this.renderStorageModal(b.dataset.tab)));
     document.getElementById('btn-up-store')?.addEventListener('click', () => { this.engine.upgradeStorage(tab); this.renderStorageModal(tab); });
   }
 
-  // ==================== ACTIVITIES (QUESTS, ACHIEVEMENTS, LOGIN, WHEEL, FISHING, PETS) ====================
   renderActivitiesModal(tab) {
     this.activeModal.tab = tab;
     const st = this.engine.state;
-    this.elModalTitle.textContent = '⭐ Hoạt Động & Tiện Ích Nông Trại';
-    const tabs = [
-      ['quests', 'Nhiệm Vụ'],
-      ['ach', 'Thành Tựu'],
-      ['login', 'Điểm Danh'],
-      ['wheel', 'Vòng Quay'],
-      ['fishing', 'Câu Cá'],
-      ['pets', 'Thú Cưng'],
-    ];
+    this.elModalTitle.textContent = '🏆 Hoạt Động & Thành Tích';
+    const tabs = [['quests', 'Nhiệm Vụ'], ['ach', 'Thành Tích'], ['login', 'Điểm Danh'], ['wheel', 'Vòng Quay'], ['fishing', 'Câu Cá'], ['pets', 'Thú Cưng']];
     let content = '';
-
     if (tab === 'quests') {
       content = st.quests.map((q) => {
         const cur = st.stats[q.stat] || 0;
         const ready = cur >= q.target && !q.claimed;
-        return `<div class="card-row">
-          <div><strong>${esc(q.title)}</strong><div class="sub">Tiến độ: ${Math.min(cur, q.target)}/${q.target} · Thưởng: ${q.rewardCoins} Xu, ${q.rewardXp} XP</div></div>
-          <button class="btn ${ready ? 'accent' : 'disabled'} sm" data-quest="${q.id}" ${ready ? '' : 'disabled'}>${q.claimed ? 'Đã nhận' : ready ? 'Nhận thưởng' : 'Đang làm'}</button>
-        </div>`;
+        return `<div class="card-row"><div><strong>${esc(q.title)}</strong><div class="sub">${Math.min(cur, q.target)}/${q.target} · +${q.rewardCoins}🪙 +${q.rewardXp}⭐</div></div><button class="hd-btn ${ready ? 'green' : 'disabled'} sm" data-q="${q.id}" ${ready ? '' : 'disabled'}>${q.claimed ? 'Đã nhận' : 'Nhận'}</button></div>`;
       }).join('');
     } else if (tab === 'ach') {
       content = ACHIEVEMENTS.map((a) => {
         const cur = st.stats[a.stat] || 0;
         const claimed = st.claimedAchievements.includes(a.id);
         const ready = cur >= a.target && !claimed;
-        return `<div class="card-row">
-          <div><strong>🏆 ${esc(a.title)}</strong><div class="sub">${esc(a.desc)} (${Math.min(cur, a.target)}/${a.target}) · ${a.rewardCoins} Xu + ${a.rewardDiamonds} 💎</div></div>
-          <button class="btn ${ready ? 'accent' : 'disabled'} sm" data-ach="${a.id}" ${ready ? '' : 'disabled'}>${claimed ? 'Đã nhận' : ready ? 'Nhận' : 'Chưa đạt'}</button>
-        </div>`;
+        return `<div class="card-row"><div><strong>🏆 ${esc(a.title)}</strong><div class="sub">${esc(a.desc)} (${Math.min(cur, a.target)}/${a.target}) · ${a.rewardCoins}🪙 ${a.rewardDiamonds}💎</div></div><button class="hd-btn ${ready ? 'gold' : 'disabled'} sm" data-a="${a.id}" ${ready ? '' : 'disabled'}>${claimed ? '✓' : 'Nhận'}</button></div>`;
       }).join('');
     } else if (tab === 'login') {
       const today = new Date().toISOString().slice(0, 10);
-      const canClaim = st.lastLoginDay !== today;
-      content = `
-        <div class="panel-box row-between">
-          <div><strong>Chuỗi đăng nhập hiện tại: Ngày ${st.loginStreak}/7</strong></div>
-          <button class="btn ${canClaim ? 'primary' : 'disabled'}" id="btn-claim-login" ${canClaim ? '' : 'disabled'}>${canClaim ? 'Nhận quà hôm nay' : 'Đã nhận hôm nay'}</button>
-        </div>
-        ${LOGIN_REWARDS.map((r) => `<div class="card-row"><div><strong>Ngày ${r.day}</strong></div><span>${esc(r.label)}</span></div>`).join('')}
-      `;
+      const can = st.lastLoginDay !== today;
+      content = `<div class="panel-box row-between"><strong>Chuỗi Ngày ${st.loginStreak}/7</strong><button class="hd-btn ${can ? 'green' : 'disabled'} sm" id="btn-dl" ${can ? '' : 'disabled'}>${can ? 'Nhận quà' : 'Đã nhận'}</button></div>`
+        + LOGIN_REWARDS.map((r) => `<div class="card-row"><strong>Ngày ${r.day}</strong><span>${esc(r.label)}</span></div>`).join('');
     } else if (tab === 'wheel') {
       const today = new Date().toISOString().slice(0, 10);
-      const isFree = st.lastFreeWheelDay !== today;
-      content = `<div class="panel-box" style="text-align:center">
-        <div style="font-size:38px;margin-bottom:8px">🎡</div>
-        <p>Quay nhận Xu, Kim Cương, Vật phẩm nâng cấp hoặc Nông sản!</p>
-        <button class="btn accent" id="btn-spin-wheel">${isFree ? 'Quay miễn phí hôm nay' : 'Quay thêm (2 💎)'}</button>
-      </div>`;
+      content = `<div class="panel-box" style="text-align:center"><div style="font-size:36px">🎡</div><p class="sub" style="margin:6px 0 10px">Quay nhận Xu, Kim Cương và Vật phẩm nâng cấp!</p><button class="hd-btn gold" id="btn-wh">${st.lastFreeWheelDay !== today ? 'Quay miễn phí hôm nay' : 'Quay thêm (2 💎)'}</button></div>`;
     } else if (tab === 'fishing') {
-      const lures = st.inv.red_lure || 0;
-      content = `<div class="panel-box">
-        <div><strong>🎣 Khu Hồ Câu Cá</strong> · Đã câu: ${st.stats.fishCount} con · Mồi câu hiện có: ${lures}</div>
-        <p class="sub" style="margin:6px 0 12px">Thả cần để câu Cá Chép, Cá Hồi Suối, Cá Hồi Vân, Cá Trê Đồng (có thể bán hoặc giao đơn hàng).</p>
-        <button class="btn primary" id="btn-go-fish">🎣 Thả cần câu cá</button>
-      </div>`;
+      content = `<div class="panel-box"><strong>🎣 Hồ Câu Cá</strong> · Đã câu: ${st.stats.fishCount} · Mồi: ${st.inv.red_lure || 0}<div style="margin-top:10px"><button class="hd-btn green" id="btn-fi">Thả cần câu cá</button></div></div>`;
     } else if (tab === 'pets') {
       content = PETS_CATALOG.map((p) => {
         const owned = st.pets.some((x) => x.id === p.id);
-        return `<div class="card-row">
-          <div><strong>🐾 ${esc(p.name)}</strong><div class="sub">${esc(p.desc)}</div></div>
-          ${owned
-            ? `<button class="btn primary sm" data-feedpet="${p.id}">Cho ăn (${esc(ALL_ITEMS[p.feedItem].name)})</button>`
-            : `<button class="btn accent sm" data-buypet="${p.id}">Nhận nuôi (${p.costCoins} Xu)</button>`}
-        </div>`;
+        return `<div class="card-row"><div><strong>🐾 ${esc(p.name)}</strong><div class="sub">${esc(p.desc)}</div></div>${owned ? `<button class="hd-btn green sm" data-fp="${p.id}">Cho ăn (${ALL_ITEMS[p.feedItem].name})</button>` : `<button class="hd-btn gold sm" data-bp="${p.id}">Nuôi (${p.costCoins}🪙)</button>`}</div>`;
       }).join('');
     }
-
-    this.elModalBody.innerHTML = `
-      <div class="tabs">${tabs.map(([k, lbl]) => `<button class="tab-btn ${tab === k ? 'active' : ''}" data-tab="${k}">${lbl}</button>`).join('')}</div>
-      <div class="stack">${content}</div>
-    `;
-
+    this.elModalBody.innerHTML = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab-btn ${tab === k ? 'active' : ''}" data-tab="${k}">${l}</button>`).join('')}</div><div class="stack">${content}</div>`;
     this.elModalBody.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => this.renderActivitiesModal(b.dataset.tab)));
-    this.elModalBody.querySelectorAll('[data-quest]').forEach((b) => b.addEventListener('click', () => { this.engine.claimQuest(b.dataset.quest); this.renderActivitiesModal('quests'); }));
-    this.elModalBody.querySelectorAll('[data-ach]').forEach((b) => b.addEventListener('click', () => { this.engine.claimAchievement(b.dataset.ach); this.renderActivitiesModal('ach'); }));
-    document.getElementById('btn-claim-login')?.addEventListener('click', () => { this.engine.claimDailyLogin(); this.renderActivitiesModal('login'); });
-    document.getElementById('btn-spin-wheel')?.addEventListener('click', () => { this.engine.spinWheel(); this.renderActivitiesModal('wheel'); });
-    document.getElementById('btn-go-fish')?.addEventListener('click', () => { this.engine.goFishing(); this.renderActivitiesModal('fishing'); });
-    this.elModalBody.querySelectorAll('[data-buypet]').forEach((b) => b.addEventListener('click', () => { this.engine.buyPet(b.dataset.buypet); this.renderActivitiesModal('pets'); }));
-    this.elModalBody.querySelectorAll('[data-feedpet]').forEach((b) => b.addEventListener('click', () => { this.engine.feedPet(b.dataset.feedpet); this.renderActivitiesModal('pets'); }));
+    this.elModalBody.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { this.engine.claimQuest(b.dataset.q); this.renderActivitiesModal('quests'); }));
+    this.elModalBody.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { this.engine.claimAchievement(b.dataset.a); this.renderActivitiesModal('ach'); }));
+    document.getElementById('btn-dl')?.addEventListener('click', () => { this.engine.claimDailyLogin(); this.renderActivitiesModal('login'); });
+    document.getElementById('btn-wh')?.addEventListener('click', () => { this.engine.spinWheel(); this.renderActivitiesModal('wheel'); });
+    document.getElementById('btn-fi')?.addEventListener('click', () => { this.engine.goFishing(); this.renderActivitiesModal('fishing'); });
+    this.elModalBody.querySelectorAll('[data-bp]').forEach((b) => b.addEventListener('click', () => { this.engine.buyPet(b.dataset.bp); this.renderActivitiesModal('pets'); }));
+    this.elModalBody.querySelectorAll('[data-fp]').forEach((b) => b.addEventListener('click', () => { this.engine.feedPet(b.dataset.fp); this.renderActivitiesModal('pets'); }));
   }
 
-  // ==================== SETTINGS MODAL ====================
   renderSettingsModal() {
     const st = this.engine.state;
     const plat = CloudAdapter.getPlatformInfo();
-    this.elModalTitle.textContent = '⚙️ Cài Đặt & Lưu Trữ';
+    this.elModalTitle.textContent = '⚙️ Cài Đặt';
     this.elModalBody.innerHTML = `
-      <div class="panel-box">
-        <label class="sub">Tên nông trại của bạn</label>
-        <div class="row-between" style="margin-top:6px;gap:8px">
-          <input id="inp-farm-name" class="inp" maxlength="24" value="${esc(st.farmName)}" />
-          <button class="btn primary sm" id="btn-save-name">Lưu tên</button>
-        </div>
+      <div class="panel-box row-between">
+        <strong>Âm thanh hiệu ứng</strong>
+        <button class="hd-btn sm" id="btn-set-sfx">${isSoundEnabled() ? '🔊 Đang BẬT' : '🔇 Đang TẮT'}</button>
       </div>
       <div class="panel-box">
-        <div><strong>Trạng thái lưu trữ:</strong> Tự động lưu 2 lớp (IndexedDB + LocalStorage)</div>
-        <div class="sub">Nền tảng: ${plat.runtime.toUpperCase()} · Đám mây (Google/OTP/Supabase): Sẵn sàng tích hợp sau</div>
+        <div class="sub">Đổi tên trang trại</div>
+        <div class="row-between" style="margin-top:6px"><input id="inp-fn" class="inp" maxlength="24" value="${esc(st.farmName)}" /><button class="hd-btn green sm" id="btn-sfn">Lưu</button></div>
       </div>
-      <div class="modal-footer">
-        <button class="btn danger" id="btn-reset-farm">🔄 Chơi lại từ đầu</button>
-      </div>
+      <div class="panel-box sub">Lưu trữ 2 lớp IndexedDB + LocalStorage · Nền tảng: ${plat.runtime.toUpperCase()}</div>
+      <div class="modal-footer"><button class="hd-btn red" id="btn-rst">🔄 Chơi lại từ đầu</button></div>
     `;
-
-    document.getElementById('btn-save-name')?.addEventListener('click', () => {
-      const val = (document.getElementById('inp-farm-name')?.value || '').trim();
-      if (val) {
-        st.farmName = val;
-        this.engine.save();
-        this.renderHUD();
-        this.showToast('Đã cập nhật tên nông trại!', 'good');
-      }
+    document.getElementById('btn-set-sfx')?.addEventListener('click', () => { setSoundEnabled(!isSoundEnabled()); this.renderSettingsModal(); });
+    document.getElementById('btn-sfn')?.addEventListener('click', () => {
+      const v = (document.getElementById('inp-fn')?.value || '').trim();
+      if (v) { st.farmName = v; this.engine.save(); this.showToast('Đã đổi tên trang trại!', 'good'); }
     });
-    document.getElementById('btn-reset-farm')?.addEventListener('click', () => {
-      if (confirm('Xóa toàn bộ tiến trình hiện tại và tạo nông trại mới?')) {
-        this.engine.resetFarm();
-        this.closeModal();
-      }
-    });
+    document.getElementById('btn-rst')?.addEventListener('click', () => { if (confirm('Tạo lại nông trại mới từ đầu?')) { this.engine.resetFarm(); this.closeModal(); } });
   }
 }

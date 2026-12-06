@@ -442,7 +442,7 @@ export class FarmGameEngine {
     return false;
   }
 
-  buyNewPlot() {
+  buyNewPlot(gx = null, gz = null) {
     const maxPlots = 12 + (this.state.level - 1) * 3 + this.state.unlockedZones.length * 4;
     if (this.state.plots.length >= maxPlots) {
       SFX.error();
@@ -462,8 +462,8 @@ export class FarmGameEngine {
     const id = this.nextUid('plot');
     this.state.plots.push({
       id,
-      gx: -4 + col * 1.45,
-      gz: -2 + row * 1.45,
+      gx: gx !== null ? gx : -4 + col * 1.45,
+      gz: gz !== null ? gz : -2 + row * 1.45,
       cropId: null,
       plantedAt: 0,
     });
@@ -486,7 +486,7 @@ export class FarmGameEngine {
     return { stage, ready: pct >= 1, remainSec, pct, withered: false };
   }
 
-  buyOrchard(kind, speciesId) {
+  buyOrchard(kind, speciesId, gx = null, gz = null) {
     const meta = kind === 'tree' ? TREE_BY_ID[speciesId] : BUSH_BY_ID[speciesId];
     if (!meta) return false;
     if (meta.unlockLevel > this.state.level) {
@@ -505,8 +505,8 @@ export class FarmGameEngine {
       uid: this.nextUid('orch'),
       kind,
       speciesId,
-      gx: 4.5 + (n % 3) * 1.9,
-      gz: 3.2 + Math.floor(n / 3) * 1.9,
+      gx: gx !== null ? gx : 4.5 + (n % 3) * 1.9,
+      gz: gz !== null ? gz : 3.2 + Math.floor(n / 3) * 1.9,
       plantedAt: Date.now(),
       harvestsDone: 0,
       revived: false,
@@ -578,7 +578,7 @@ export class FarmGameEngine {
   }
 
   // ==================== IV. LIVESTOCK / ANIMALS ====================
-  buyPen(animalId) {
+  buyPen(animalId, gx = null, gz = null) {
     const meta = ANIMAL_BY_ID[animalId];
     if (!meta) return false;
     if (meta.unlockLevel > this.state.level) {
@@ -596,8 +596,8 @@ export class FarmGameEngine {
     this.state.pens.push({
       uid: this.nextUid('pen'),
       animalId,
-      gx: 3.8 + (n % 2) * 3.8,
-      gz: -2.0 - Math.floor(n / 2) * 3.6,
+      gx: gx !== null ? gx : 3.8 + (n % 2) * 3.8,
+      gz: gz !== null ? gz : -2.0 - Math.floor(n / 2) * 3.6,
       rot: 0,
       animals: [],
     });
@@ -698,7 +698,7 @@ export class FarmGameEngine {
   }
 
   // ==================== V. PRODUCTION MACHINES (ALL 53) ====================
-  buyMachine(machineId) {
+  buyMachine(machineId, gx = null, gz = null) {
     const meta = MACHINE_BY_ID[machineId];
     if (!meta) return false;
     if (meta.unlockLevel > this.state.level) {
@@ -717,21 +717,88 @@ export class FarmGameEngine {
     }
     this.state.coins -= meta.cost;
     const n = this.state.machines.length;
+    const buildSec = 25;
     this.state.machines.push({
       uid: this.nextUid('mach'),
       machineId,
-      gx: -5.5 + (n % 4) * 2.8,
-      gz: 3.5 + Math.floor(n / 4) * 2.8,
+      gx: gx !== null ? gx : -5.5 + (n % 4) * 2.8,
+      gz: gz !== null ? gz : 3.5 + Math.floor(n / 4) * 2.8,
       rot: 0,
       slots: meta.defaultSlots,
       queue: [],
       ready: [],
+      buildFinishAt: Date.now() + buildSec * 1000,
+      built: false,
     });
     SFX.coin();
     this.save();
-    this.notify(`Đã lắp đặt ${meta.name}!`, 'good');
+    this.notify(`Đang dựng lều xây dựng ${meta.name} (${buildSec}s)!`, 'good');
     this.emit({ type: 'reload_scene' });
     return true;
+  }
+
+  unwrapMachine(machineUid) {
+    const m = this.state.machines.find((x) => x.uid === machineUid);
+    if (!m || m.built !== false) return false;
+    if (Date.now() < (m.buildFinishAt || 0)) return false;
+    m.built = true;
+    m.buildFinishAt = 0;
+    this.addXp(15);
+    SFX.levelUp();
+    this.save();
+    this.notify(`🎉 Hoàn thành xây dựng ${MACHINE_BY_ID[m.machineId]?.name}! +15 XP`, 'good');
+    this.emit({ type: 'reload_scene' });
+    return true;
+  }
+
+  speedUpWithDiamond(kind, uid) {
+    if (this.state.diamonds < 1) {
+      SFX.error();
+      this.notify('Cần ít nhất 1 Kim Cương để tăng tốc!', 'warn');
+      return false;
+    }
+    const now = Date.now();
+    if (kind === 'plot') {
+      const pl = this.state.plots.find((x) => x.id === uid);
+      if (!pl || !pl.cropId) return false;
+      this.state.diamonds -= 1;
+      pl.plantedAt = now - 999999;
+      SFX.levelUp();
+      this.save();
+      this.emit({ type: 'plot_updated', plotId: uid });
+      return true;
+    }
+    if (kind === 'machine_build') {
+      const m = this.state.machines.find((x) => x.uid === uid);
+      if (!m || m.built !== false) return false;
+      this.state.diamonds -= 1;
+      m.buildFinishAt = now - 100;
+      return this.unwrapMachine(uid);
+    }
+    if (kind === 'machine_queue') {
+      const m = this.state.machines.find((x) => x.uid === uid);
+      if (!m || !m.queue.length) return false;
+      this.state.diamonds -= 1;
+      m.queue[0].finishAt = now - 100;
+      this.tick(now);
+      SFX.levelUp();
+      return true;
+    }
+    if (kind === 'pen') {
+      const pen = this.state.pens.find((x) => x.uid === uid);
+      if (!pen) return false;
+      let any = false;
+      for (const a of pen.animals) {
+        if (a.status === 'eating' || a.status === 'producing') { a.status = 'ready'; a.stateAt = now; any = true; }
+      }
+      if (!any) return false;
+      this.state.diamonds -= 1;
+      SFX.levelUp();
+      this.save();
+      this.emit({ type: 'pen_updated', penUid: uid });
+      return true;
+    }
+    return false;
   }
 
   startProduction(machineUid, recipeId) {
@@ -1049,7 +1116,7 @@ export class FarmGameEngine {
     return true;
   }
 
-  buyDecoration(decorId) {
+  buyDecoration(decorId, gx = null, gz = null) {
     const d = DECOR_BY_ID[decorId];
     if (!d) return false;
     if (d.unlockLevel > this.state.level) {
@@ -1067,8 +1134,8 @@ export class FarmGameEngine {
     this.state.decorations.push({
       uid: this.nextUid('dec'),
       decorId,
-      gx: -7.5 + (n % 5) * 2.2,
-      gz: -5.0 - Math.floor(n / 5) * 1.8,
+      gx: gx !== null ? gx : -7.5 + (n % 5) * 2.2,
+      gz: gz !== null ? gz : -5.0 - Math.floor(n / 5) * 1.8,
       rot: 0,
     });
     SFX.coin();

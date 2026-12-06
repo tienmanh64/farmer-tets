@@ -1,5 +1,5 @@
 /**
- * Farmers 3D — Main Bootstrap
+ * Farmers 2.5D — Main Bootstrap
  */
 import { FarmGameEngine } from './engine/game-state.js';
 import { FarmScene3D } from './engine/scene3d.js';
@@ -14,14 +14,16 @@ const badgeLayer = document.getElementById('world-badges');
 
 let ui = null;
 const scene3d = new FarmScene3D(canvas, badgeLayer, engine, {
-  onInteract: (hit) => ui?.handleWorldInteract(hit),
+  onInteract: (hit, sx, sy) => ui?.handleWorldInteract(hit, sx, sy),
+  onPlaceConfirm: (spec, gx, gz) => ui?.handlePlaceConfirm(spec, gx, gz),
+  isSwipeToolActive: () => ui?.isSwipeToolActive(),
+  onPlotSwipe: (plotId) => ui?.handlePlotSwipe(plotId),
 });
 
 ui = new FarmUI(engine, scene3d);
 
 engine.onChange((state, ev) => {
   ui.renderHUD();
-  ui.renderToolBar();
   if (!ev) return;
   if (ev.type === 'toast') ui.showToast(ev.text, ev.kind);
   else if (ev.type === 'level_up') ui.showLevelUp(ev);
@@ -30,15 +32,14 @@ engine.onChange((state, ev) => {
   else if (ev.type === 'boat_depart') scene3d.triggerBoatDeparture();
   else if (ev.type === 'boat_arrive') scene3d.triggerBoatArrival();
   else if (ev.type === 'mystery_updated') scene3d.updateMysteryBoxVisual();
-  else if (ev.type === 'tick_update') ui.refreshModalIfOpen();
+  else if (ev.type === 'tick_update') ui.refreshLiveViews();
 });
 
 initPWAMobile(() => scene3d.resize());
 
-// Real-time game tick (1 Hz) + 60 FPS 3D render loop
 setInterval(() => {
   engine.tick(Date.now());
-  ui.refreshModalIfOpen();
+  ui.refreshLiveViews();
 }, 1000);
 
 function animate() {
@@ -47,18 +48,16 @@ function animate() {
 }
 animate();
 
-// Auto-save on tab hide / close & reconcile offline elapsed time on return
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) engine.save();
   else engine.tick(Date.now());
 });
 window.addEventListener('pagehide', () => engine.save());
 
-// Hide splash screen smoothly once initial frame is ready
 requestAnimationFrame(() => {
   const splash = document.getElementById('loading-splash');
   if (splash) {
     splash.classList.add('hide');
-    setTimeout(() => splash.remove(), 450);
+    setTimeout(() => splash.remove(), 420);
   }
 });
