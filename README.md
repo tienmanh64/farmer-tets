@@ -1,41 +1,16 @@
-# Farmers 3D — Web Game / PWA Nông Trại 3D (Three.js + 479 GLB Models)
+# Farmers — Foundation Version 1.0
 
-Phiên bản hoàn chỉnh xây dựng mới hoàn toàn bằng **Three.js WebGL + `GLTFLoader`**, tích hợp trực tiếp toàn bộ **479 mô hình 3D `.glb`** từ 3 gói tài nguyên và đầy đủ hệ thống gameplay mô phỏng nông trại (Mục I–XII).
+Phiên bản nền tảng chuẩn hóa theo kiến trúc module độc lập, đồ họa **Stylized 3D Cartoon Isometric 2.5D (2:1, tile 128×64)** với 44 tài nguyên WebP nền trong suốt tự thiết kế (không emoji, không khối thô thay sprite) và vòng lặp gameplay cơ bản hoàn chỉnh (Cấp 1–15).
 
-## 1. Cấu trúc dự án
+## Cấu trúc thư mục
+- `assets/`: `terrain/`, `buildings/`, `crops/`, `animals/`, `characters/`, `vehicles/`, `decorations/`, `animations/`, `effects/`, `ui/`, `audio/`, `metadata/`
+- `js/config/`: `progression.js` (Cấp 1–15), `content.js` (5 cây trồng, 4 vật nuôi, 4 nhà máy)
+- `js/core/`: `engine.js`, `camera.js`, `world.js`, `assets.js`, `animation.js`, `renderer.js` (8 lớp), `input.js`
+- `js/systems/`: `farming.js`, `animals.js`, `production.js`, `inventory.js`, `economy.js`, `orders.js`, `boat.js`, `shop.js`, `progression.js`, `save.js`, `auth.js`
+- `js/ui.js`, `js/main.js`, `css/main.css`, `index.html`, `manifest.json`, `service-worker.js`
 
-```text
-farm-game-3d/
-├── index.html                   # Trang chính 3D WebGL + PWA + khóa xoay ngang di động
-├── manifest.json                # Cấu hình PWA màn hình ngang
-├── service-worker.js            # Cache tài nguyên lõi & cache 479 mô hình GLB theo nhu cầu
-├── .nojekyll
-├── css/
-│   └── main.css                 # Giao diện sáng tạo riêng + tối ưu 16:9 di động
-├── js/
-│   ├── main.js                  # Khởi chạy game loop 60 FPS & đồng bộ trạng thái
-│   ├── data/
-│   │   ├── catalog.js           # 40 cây ruộng, 13 cây ăn quả, 4 cây bụi, 8 vật nuôi, 53 máy móc, 75 công thức, 60 trang trí
-│   │   └── model-paths.js       # Ánh xạ 100% đường dẫn tương đối tới 479 file .glb
-│   └── engine/
-│       ├── game-state.js        # Logic gameplay hoàn chỉnh (trồng trọt, chăn nuôi, sản xuất, kho, đơn hàng, cấp độ, mở rộng...)
-│       ├── scene3d.js           # Engine 3D Three.js + GLTFLoader + hoạt ảnh anim_* + xe tải 3D + tàu thủy 3D
-│       ├── ui.js                # Toàn bộ HUD & hộp thoại tương tác thật
-│       ├── storage.js           # Lưu tiến trình 2 lớp IndexedDB + LocalStorage có checksum
-│       ├── audio.js             # Hiệu ứng âm thanh Web Audio API
-│       ├── pwa-mobile.js        # Screen Orientation API + hướng dẫn xoay ngang + cập nhật PWA
-│       └── cloud-adapter.js     # Kiến trúc mở rộng sẵn cho Google Login / SĐT+OTP / Supabase / Mobile App
-├── assets/
-│   ├── icons/                   # Icon PWA (192, 512, maskable, apple-touch-icon)
-│   └── models/                  # Toàn bộ 479 file .glb + models-catalog.json
-└── docs/                        # 3 tài liệu quy chuẩn đồ họa 3D
-```
-
-## 2. Cách cập nhật lên repository `tienmanh64/farmer-tets`
-
-1. Giải nén `farmers-3d-github-pages.zip`, mở vào bên trong thư mục **`farm-game-3d`**.
-2. Trong GitHub Desktop (repo `farmer-tets`), bấm **Show in Explorer** (`Ctrl + Shift + F`).
-3. **Xóa toàn bộ tệp/thư mục cũ trong `farmer-tets`** (nhưng **GIỮ NGUYÊN thư mục `.git`**!).
-4. Copy toàn bộ tệp và thư mục bên trong `farm-game-3d` dán vào `farmer-tets`.
-5. Quay lại GitHub Desktop → tích chọn tất cả file thay đổi → gõ `Upgrade to Farmers 3D` → bấm **Commit to main** → bấm **Push origin**.
-6. Chờ 1–2 phút rồi mở **`https://tienmanh64.github.io/farmer-tets/`** và bấm **`Ctrl + Shift + R`**.
+## Cập nhật lên GitHub Pages (`tienmanh64/farmer-tets`)
+1. Giải nén `farmers-foundation-v1.zip`, mở thư mục `farmers-foundation-v1/`.
+2. Mở thư mục `farmer-tets` trong GitHub Desktop (`Ctrl + Shift + F`), xóa tệp cũ (giữ nguyên thư mục `.git`), dán toàn bộ tệp mới vào.
+3. Trong GitHub Desktop: tích chọn toàn bộ tệp thay đổi → gõ `Farmers Foundation 1.0` → **Commit to main** → **Push origin**.
+4. Chờ 1–2 phút, mở `https://tienmanh64.github.io/farmer-tets/` và bấm `Ctrl + Shift + R`.

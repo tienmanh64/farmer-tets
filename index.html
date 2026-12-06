@@ -3,143 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Farmers — Nông Trại 2.5D</title>
-  <meta name="description" content="Game mô phỏng nông trại 2.5D với 479 mô hình 3D GLB chạy trực tiếp trên trình duyệt máy tính và điện thoại." />
+  <title>Farmers — Foundation 1.0</title>
   <meta name="theme-color" content="#4f9d26" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Farmers" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/main.css?v=3.1.2" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
-  }
-  </script>
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/ui/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/ui/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/main.css?v=1.0.0" />
 </head>
 <body>
   <div id="loading-splash">
-    <img src="./assets/icons/icon-192.png" alt="Farmers" />
+    <img src="./assets/ui/icons/icon-192.png" alt="Farmers" />
     <h1>Farmers</h1>
-    <div>Đang tải nông trại 2.5D...</div>
+    <div class="splash-bar"><div id="splash-fill"></div></div>
   </div>
 
-  <!-- MÀN HÌNH XOAY NGANG BẮT BUỘC TRÊN ĐIỆN THOẠI -->
-  <div id="portrait-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div id="portrait-overlay" role="dialog" aria-modal="true">
     <div class="portrait-card">
-      <svg class="phone-rotate-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="18" y="6" width="28" height="52" rx="6" fill="#0f291e" stroke="#fef08a" stroke-width="3.5"/>
-        <rect x="22" y="13" width="20" height="36" rx="2" fill="#4f9d26"/>
-        <circle cx="32" cy="53.5" r="2.2" fill="#fef08a"/>
-        <path d="M52 24C55.5 28 56 35 51.5 40.5" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
-        <path d="M51 35.5L51.2 41.2L56.5 39.8" stroke="#fef08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="portrait-title">Hãy xoay ngang điện thoại</div>
-      <div class="portrait-desc"><strong>Farmers</strong> hiển thị chuẩn màn hình ngang (Landscape) để quan sát trọn vẹn nông trại 2.5D và thao tác vuốt mượt mà.</div>
-      <button type="button" class="portrait-btn" id="btn-lock-landscape">🔄 Bật toàn màn hình ngang</button>
-      <div class="portrait-hint" id="portrait-lock-status">Khi xoay ngang máy, game sẽ tự động hiển thị ngay.</div>
+      <h2>Hãy xoay ngang điện thoại</h2>
+      <p>Farmers được thiết kế chuẩn màn hình ngang (Landscape) để hiển thị trọn vẹn nông trại 2.5D.</p>
+      <button type="button" class="portrait-btn" id="btn-lock-landscape">Bật toàn màn hình ngang</button>
     </div>
   </div>
 
-  <div id="pwa-update-banner" role="status" aria-live="polite">
-    <span>✨ Đã có phiên bản Farmers mới!</span>
-    <button type="button" id="pwa-update-btn">Cập nhật ngay</button>
-    <button type="button" id="pwa-update-dismiss" aria-label="Đóng">✕</button>
-  </div>
-
-  <!-- BẢN ĐỒ 2.5D ISOMETRIC -->
   <canvas id="farm-canvas"></canvas>
-  <div id="world-badges"></div>
 
-  <!-- GÓC TRÊN TRÁI: NGÔI SAO CẤP ĐỘ + XP + MENU + HOẠT ĐỘNG -->
-  <div id="hud-tl" class="hud-layer">
-    <button class="star-btn" id="btn-level-star" title="Cấp độ & Thành tích">
-      <svg viewBox="0 0 64 64"><path d="M32 3l8.6 17.5 19.3 2.8-14 13.6 3.3 19.2L32 47l-17.2 9.1 3.3-19.2-14-13.6 19.3-2.8z" fill="#2563eb" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>
+  <!-- Góc trên trái: Ngôi sao Cấp độ + XP + Cài đặt -->
+  <div id="hud-tl">
+    <div class="star-wrap" title="Cấp độ">
+      <img src="./assets/ui/icon_star.webp" alt="Cấp độ" />
       <span id="hud-level-num">1</span>
-    </button>
+    </div>
     <div class="xp-bar"><div id="hud-xp-fill"></div></div>
-    <button class="round-btn" id="btn-menu" title="Menu & Cài đặt">☰</button>
-    <button class="round-btn" id="btn-activities" title="Nhiệm vụ, Điểm danh, Vòng quay, Câu cá, Thú cưng">🏆</button>
+    <button class="hud-circle" id="btn-settings" title="Cài đặt">
+      <img src="./assets/ui/icon_settings.webp" alt="Cài đặt" />
+    </button>
   </div>
 
-  <div id="menu-popover">
-    <button class="menu-item" id="m-edit">🏗️ Chế độ chỉnh sửa</button>
-    <button class="menu-item" id="m-scenic">🌿 Chế độ phong cảnh</button>
-    <button class="menu-item" id="m-settings">⚙️ Cài đặt</button>
-  </div>
-  <button id="btn-exit-scenic">👁️ Hiện giao diện</button>
-
-  <!-- GÓC TRÊN PHẢI: XU + KIM CƯƠNG + KHO -->
-  <div id="hud-tr" class="hud-layer">
-    <div class="stroke-res" title="Xu vàng"><span id="hud-coins">450</span> 🪙</div>
-    <div class="stroke-res sm" title="Kim cương"><span id="hud-diamonds">20</span> 💎</div>
+  <!-- Góc trên phải: Xu + Kim cương + Silo & Nhà kho -->
+  <div id="hud-tr">
+    <div class="res-row" title="Xu vàng">
+      <span id="hud-coins">260</span>
+      <img class="res-ico" src="./assets/ui/btn_green_coin.webp" alt="Xu" />
+    </div>
+    <div class="res-row sm" title="Kim cương">
+      <span id="hud-diamonds">15</span>
+      <img class="res-ico" src="./assets/ui/icon_diamond.webp" alt="Kim cương" />
+    </div>
     <div class="res-pills">
-      <button class="mini-pill" id="pill-silo" title="Tháp nông sản (Silo)">🌾 <span id="hud-silo">0/70</span></button>
-      <button class="mini-pill" id="pill-barn" title="Kho vật phẩm (Barn)">📦 <span id="hud-barn">0/70</span></button>
+      <button class="store-pill" id="btn-silo" title="Silo Nông Sản">
+        <img src="./assets/buildings/silo.webp" alt="Silo" /><span id="hud-silo">0/50</span>
+      </button>
+      <button class="store-pill" id="btn-barn" title="Nhà Kho">
+        <img src="./assets/buildings/barn.webp" alt="Nhà kho" /><span id="hud-barn">0/50</span>
+      </button>
     </div>
   </div>
 
-  <!-- BANNER CHẾ ĐỘ CHỈNH SỬA / ĐẶT CÔNG TRÌNH -->
-  <div id="edit-banner">
-    <span>🏗️ Kéo công trình để di chuyển · Chạm để xoay</span>
-    <button class="hd-btn green sm" id="btn-edit-done">✓ Xong</button>
-  </div>
-  <div id="place-banner">
-    <span>📍 Chạm lên bản đồ để đặt công trình</span>
-    <button class="hd-btn red sm" id="btn-cancel-place">✕ Hủy</button>
+  <!-- Góc dưới trái: Cửa hàng xây dựng trượt -->
+  <div id="hud-bl">
+    <button class="hud-circle lg" id="btn-shop-drawer" title="Cửa hàng xây dựng">
+      <img src="./assets/ui/icon_shop.webp" alt="Cửa hàng" />
+    </button>
   </div>
 
-  <!-- GÓC DƯỚI TRÁI: NÚT CỬA HÀNG TRƯỢT -->
-  <div id="hud-bl" class="hud-layer">
-    <button class="round-btn lg blue" id="btn-open-shop-drawer" title="Cửa hàng xây dựng & mở rộng">🛒</button>
-  </div>
-
-  <!-- KHAY CỬA HÀNG TRƯỢT TỪ CẠNH TRÁI (HAY DAY STYLE) -->
-  <aside id="shop-drawer" aria-label="Cửa hàng xây dựng">
+  <!-- Khay Cửa hàng trượt từ cạnh trái -->
+  <aside id="shop-drawer">
     <div class="drawer-main">
-      <div class="drawer-head">
-        <span id="drawer-title">Chuồng & Vật Nuôi</span>
-        <button id="btn-close-drawer" type="button">✕</button>
-      </div>
+      <div class="drawer-head"><span id="drawer-title">Ô Đất Trồng</span><button id="btn-close-drawer" type="button">X</button></div>
       <div id="drawer-list"></div>
     </div>
     <div class="drawer-tabs">
-      <button class="drawer-tab active" data-dtab="animals" title="Chuồng & Vật nuôi">🐾</button>
-      <button class="drawer-tab" data-dtab="machines" title="Công trình sản xuất">🏭</button>
-      <button class="drawer-tab" data-dtab="trees" title="Cây ăn quả & Cây bụi">🌳</button>
-      <button class="drawer-tab" data-dtab="decors" title="Đồ trang trí 3D">🌿</button>
-      <button class="drawer-tab" data-dtab="land" title="Ô đất & Mở rộng">🗺️</button>
+      <button class="drawer-tab active" data-dtab="plots" title="Ô đất"><img src="./assets/terrain/soil_tilled.webp" alt="Đất" /></button>
+      <button class="drawer-tab" data-dtab="animals" title="Chuồng vật nuôi"><img src="./assets/animals/chicken.webp" alt="Vật nuôi" /></button>
+      <button class="drawer-tab" data-dtab="machines" title="Công trình sản xuất"><img src="./assets/buildings/bakery.webp" alt="Nhà máy" /></button>
     </div>
   </aside>
 
-  <!-- GÓC DƯỚI PHẢI: ĐƠN HÀNG & CỬA HÀNG VEN ĐƯỜNG -->
-  <div id="hud-br" class="hud-layer">
-    <button class="round-btn" id="btn-open-orders" title="Bảng Đơn Hàng & Tàu Thủy">🚚</button>
-    <button class="round-btn lg" id="btn-open-market" title="Cửa Hàng Ven Đường & Chợ Hàng Xóm">🏪</button>
+  <!-- Góc dưới phải: Đơn hàng xe tải & Quầy bán nông sản -->
+  <div id="hud-br">
+    <button class="hud-circle" id="btn-orders" title="Bảng Đơn Hàng Xe Tải">
+      <img src="./assets/vehicles/delivery_truck.webp" alt="Đơn hàng" />
+    </button>
+    <button class="hud-circle lg" id="btn-stall" title="Quầy Bán Nông Sản">
+      <img src="./assets/buildings/roadside_stall.webp" alt="Quầy bán" />
+    </button>
   </div>
 
-  <!-- POPUP NGỮ CẢNH TRỰC TIẾP TRÊN BẢN ĐỒ (GIEO HẠT / LIỀM / MÁY / CHUỒNG / CÂY) -->
+  <!-- Popup công cụ ngữ cảnh trực tiếp trên bản đồ -->
   <div id="ctx-popover"></div>
 
-  <!-- HỘP THOẠI GỖ ẤM -->
+  <!-- Hộp thoại chức năng -->
   <div id="modal-backdrop">
     <div id="modal-card">
-      <div class="modal-head">
-        <div id="modal-title">Thông tin</div>
-        <button id="modal-close" type="button">✕</button>
-      </div>
+      <div class="modal-head"><div id="modal-title">Thông tin</div><button id="modal-close" type="button">X</button></div>
       <div id="modal-body"></div>
     </div>
   </div>
 
   <div id="toast-stack" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=3.1.2"></script>
+  <script type="module" src="./js/main.js?v=1.0.0"></script>
 </body>
 </html>

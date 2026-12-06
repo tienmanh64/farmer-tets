@@ -1,76 +1,101 @@
 /**
- * Farmers 2.5D — Main Bootstrap (with resilient startup guard)
+ * Farmers Foundation 1.0 — Main Entry
  */
-import { FarmGameEngine } from './engine/game-state.js';
-import { FarmScene3D } from './engine/scene3d.js';
-import { FarmUI } from './engine/ui.js';
-import { initPWAMobile } from './engine/pwa-mobile.js';
+import { GameEngine } from './core/engine.js';
+import { WorldManager } from './core/world.js';
+import { Camera } from './core/camera.js';
+import { AssetManager } from './core/assets.js';
+import { AnimationManager } from './core/animation.js';
+import { Renderer } from './core/renderer.js';
+import { InputManager } from './core/input.js';
+import { UIManager } from './ui.js';
 
-function hideSplash() {
-  const splash = document.getElementById('loading-splash');
-  if (splash) {
-    splash.classList.add('hide');
-    setTimeout(() => splash.remove(), 420);
-  }
+function initMobileLandscape(onResize) {
+  const check = () => {
+    const portrait = window.innerHeight > window.innerWidth;
+    const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    const show = portrait && (touch || window.innerWidth < 768);
+    document.body.classList.toggle('is-mobile-portrait', show);
+    if (!show) setTimeout(onResize, 100);
+  };
+  document.getElementById('btn-lock-landscape')?.addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      if (screen.orientation?.lock) await screen.orientation.lock('landscape');
+      check();
+    } catch {}
+  });
+  window.addEventListener('resize', () => { check(); onResize(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { check(); onResize(); }, 140));
+  check();
 }
 
-try {
-  const engine = new FarmGameEngine();
+async function boot() {
+  const engine = new GameEngine();
   engine.init();
 
-  const canvas = document.getElementById('farm-canvas');
-  const badgeLayer = document.getElementById('world-badges');
-
-  let ui = null;
-  const scene3d = new FarmScene3D(canvas, badgeLayer, engine, {
-    onInteract: (hit, sx, sy) => ui?.handleWorldInteract(hit, sx, sy),
-    onPlaceConfirm: (spec, gx, gz) => ui?.handlePlaceConfirm(spec, gx, gz),
-    isSwipeToolActive: () => ui?.isSwipeToolActive(),
-    onPlotSwipe: (plotId) => ui?.handlePlotSwipe(plotId),
+  const assets = new AssetManager();
+  const bar = document.getElementById('splash-fill');
+  await assets.loadAll((done, total) => {
+    if (bar) bar.style.width = `${Math.round((done / Math.max(1, total)) * 100)}%`;
   });
 
-  ui = new FarmUI(engine, scene3d);
+  const canvas = document.getElementById('farm-canvas');
+  const world = new WorldManager();
+  const camera = new Camera({ minX: -980, maxX: 980, minY: 110, maxY: 1020 });
+  const anim = new AnimationManager(engine);
+  const renderer = new Renderer(canvas, engine, world, camera, assets, anim);
+  renderer.resize();
+
+  const ui = new UIManager(engine, assets, anim);
+
+  new InputManager(canvas, camera, renderer, {
+    canSweep: (hit) => ui.canSweep(hit),
+    onSweep: (hit) => ui.handleSweep(hit),
+    onTap: (hit) => ui.handleTap(hit),
+  });
 
   engine.onChange((state, ev) => {
     ui.renderHUD();
     if (!ev) return;
     if (ev.type === 'toast') ui.showToast(ev.text, ev.kind);
     else if (ev.type === 'level_up') ui.showLevelUp(ev);
-    else if (ev.type === 'reload_scene') scene3d.syncAllEntities();
-    else if (ev.type === 'truck_depart') scene3d.triggerTruckDeparture();
-    else if (ev.type === 'boat_depart') scene3d.triggerBoatDeparture();
-    else if (ev.type === 'boat_arrive') scene3d.triggerBoatArrival();
-    else if (ev.type === 'mystery_updated') scene3d.updateMysteryBoxVisual();
-    else if (ev.type === 'tick_update') ui.refreshLiveViews();
+    else if (ev.type === 'harvested') {
+      anim.spawnFloat(ev.plot.gx, ev.plot.gy, `+${ev.qty} ${ev.crop.name}`, ev.crop.icon, '#fef08a');
+      anim.spawnFloat(ev.plot.gx, ev.plot.gy - 0.5, `+${ev.crop.xp} XP`, 'icon_star', '#60a5fa');
+    } else if (ev.type === 'animal_collected') {
+      anim.spawnFloat(ev.pen.gx, ev.pen.gy, `+${ev.count} ${ev.meta.productName}`, ev.meta.productIcon, '#fef08a');
+    } else if (ev.type === 'tick') ui.refreshLive();
   });
 
-  initPWAMobile(() => scene3d.resize());
+  initMobileLandscape(() => renderer.resize());
 
-  setInterval(() => {
-    engine.tick(Date.now());
-    ui.refreshLiveViews();
-  }, 1000);
+  // 1 Hz logic tick + 60 FPS render loop
+  setInterval(() => { engine.tick(Date.now()); ui.refreshLive(); }, 1000);
 
-  function animate() {
-    requestAnimationFrame(animate);
-    scene3d.renderFrame();
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    camera.update(dt);
+    anim.update(dt, Date.now());
+    renderer.render(Date.now());
+    requestAnimationFrame(loop);
   }
-  animate();
+  requestAnimationFrame(loop);
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) engine.save();
     else engine.tick(Date.now());
   });
   window.addEventListener('pagehide', () => engine.save());
-  requestAnimationFrame(hideSplash);
-} catch (err) {
-  console.error('[Farmers 2.5D] Boot error:', err);
+
   const splash = document.getElementById('loading-splash');
-  if (splash) {
-    splash.innerHTML = `<div style="max-width:340px;text-align:center;padding:20px;background:rgba(0,0,0,0.65);border-radius:16px">
-      <h2>Không khởi chạy được WebGL</h2>
-      <p style="margin:8px 0;font-size:13px">${err?.message || err}</p>
-      <button onclick="location.reload()" style="padding:8px 16px;border-radius:10px;border:none;font-weight:900;cursor:pointer">Tải lại</button>
-    </div>`;
+  if (splash) { splash.classList.add('hide'); setTimeout(() => splash.remove(), 380); }
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(() => {});
   }
 }
+
+boot();

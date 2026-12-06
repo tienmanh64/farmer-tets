@@ -1,0 +1,750 @@
+{
+  "grass_meadow": {
+    "id": "grass_meadow",
+    "path": "./assets/terrain/grass_meadow.webp",
+    "category": "terrain",
+    "width": 220,
+    "height": 183,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "dirt_road": {
+    "id": "dirt_road",
+    "path": "./assets/terrain/dirt_road.webp",
+    "category": "terrain",
+    "width": 220,
+    "height": 179,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "river_bank": {
+    "id": "river_bank",
+    "path": "./assets/terrain/river_bank.webp",
+    "category": "terrain",
+    "width": 220,
+    "height": 180,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "soil_tilled": {
+    "id": "soil_tilled",
+    "path": "./assets/terrain/soil_tilled.webp",
+    "category": "terrain",
+    "width": 220,
+    "height": 180,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "farmhouse": {
+    "id": "farmhouse",
+    "path": "./assets/buildings/farmhouse.webp",
+    "category": "buildings",
+    "width": 344,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8
+    },
+    "footprint": "3x3",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "3x3"
+  },
+  "barn": {
+    "id": "barn",
+    "path": "./assets/buildings/barn.webp",
+    "category": "buildings",
+    "width": 357,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "bakery": {
+    "id": "bakery",
+    "path": "./assets/buildings/bakery.webp",
+    "category": "buildings",
+    "width": 271,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "feed_mill": {
+    "id": "feed_mill",
+    "path": "./assets/buildings/feed_mill.webp",
+    "category": "buildings",
+    "width": 306,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.82
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "silo": {
+    "id": "silo",
+    "path": "./assets/buildings/silo.webp",
+    "category": "buildings",
+    "width": 262,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.82
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "dairy": {
+    "id": "dairy",
+    "path": "./assets/buildings/dairy.webp",
+    "category": "buildings",
+    "width": 360,
+    "height": 310,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "sugar_mill": {
+    "id": "sugar_mill",
+    "path": "./assets/buildings/sugar_mill.webp",
+    "category": "buildings",
+    "width": 345,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "pen_empty": {
+    "id": "pen_empty",
+    "path": "./assets/buildings/pen_empty.webp",
+    "category": "buildings",
+    "width": 360,
+    "height": 253,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.78
+    },
+    "footprint": "3x3",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "3x3"
+  },
+  "wheat_mature": {
+    "id": "wheat_mature",
+    "path": "./assets/crops/wheat_mature.webp",
+    "category": "crops",
+    "width": 220,
+    "height": 202,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.74
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "corn_mature": {
+    "id": "corn_mature",
+    "path": "./assets/crops/corn_mature.webp",
+    "category": "crops",
+    "width": 199,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.76
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "tree_oak": {
+    "id": "tree_oak",
+    "path": "./assets/decorations/tree_oak.webp",
+    "category": "decorations",
+    "width": 298,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.84
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "stone_well": {
+    "id": "stone_well",
+    "path": "./assets/decorations/stone_well.webp",
+    "category": "decorations",
+    "width": 270,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "carrot_mature": {
+    "id": "carrot_mature",
+    "path": "./assets/crops/carrot_mature.webp",
+    "category": "crops",
+    "width": 220,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.72
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "soybean_mature": {
+    "id": "soybean_mature",
+    "path": "./assets/crops/soybean_mature.webp",
+    "category": "crops",
+    "width": 220,
+    "height": 202,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.74
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "sugarcane_mature": {
+    "id": "sugarcane_mature",
+    "path": "./assets/crops/sugarcane_mature.webp",
+    "category": "crops",
+    "width": 207,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.76
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "sprout": {
+    "id": "sprout",
+    "path": "./assets/crops/sprout.webp",
+    "category": "crops",
+    "width": 220,
+    "height": 154,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.7
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "1x1"
+  },
+  "chicken": {
+    "id": "chicken",
+    "path": "./assets/animals/chicken.webp",
+    "category": "animals",
+    "width": 185,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.86
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "cow": {
+    "id": "cow",
+    "path": "./assets/animals/cow.webp",
+    "category": "animals",
+    "width": 209,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.86
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "pet_corgi": {
+    "id": "pet_corgi",
+    "path": "./assets/decorations/pet_corgi.webp",
+    "category": "decorations",
+    "width": 289,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.86
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "pet_cat": {
+    "id": "pet_cat",
+    "path": "./assets/decorations/pet_cat.webp",
+    "category": "decorations",
+    "width": 296,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.86
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "pig": {
+    "id": "pig",
+    "path": "./assets/animals/pig.webp",
+    "category": "animals",
+    "width": 220,
+    "height": 199,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.82
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "sheep": {
+    "id": "sheep",
+    "path": "./assets/animals/sheep.webp",
+    "category": "animals",
+    "width": 219,
+    "height": 219,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.82
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "order_board": {
+    "id": "order_board",
+    "path": "./assets/buildings/order_board.webp",
+    "category": "buildings",
+    "width": 248,
+    "height": 360,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.84
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "boat_pier": {
+    "id": "boat_pier",
+    "path": "./assets/buildings/boat_pier.webp",
+    "category": "buildings",
+    "width": 360,
+    "height": 284,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.78
+    },
+    "footprint": "3x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "3x2"
+  },
+  "farmer_male": {
+    "id": "farmer_male",
+    "path": "./assets/characters/farmer_male.webp",
+    "category": "characters",
+    "width": 118,
+    "height": 219,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.9
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "delivery_truck": {
+    "id": "delivery_truck",
+    "path": "./assets/vehicles/delivery_truck.webp",
+    "category": "vehicles",
+    "width": 360,
+    "height": 312,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.78
+    },
+    "footprint": "2x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x1"
+  },
+  "river_boat": {
+    "id": "river_boat",
+    "path": "./assets/vehicles/river_boat.webp",
+    "category": "vehicles",
+    "width": 360,
+    "height": 326,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.74
+    },
+    "footprint": "3x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "3x2"
+  },
+  "roadside_stall": {
+    "id": "roadside_stall",
+    "path": "./assets/buildings/roadside_stall.webp",
+    "category": "buildings",
+    "width": 360,
+    "height": 344,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.82
+    },
+    "footprint": "2x2",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "2x2"
+  },
+  "good_wheat_bread": {
+    "id": "good_wheat_bread",
+    "path": "./assets/ui/good_wheat_bread.webp",
+    "category": "ui",
+    "width": 220,
+    "height": 213,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "icon_sickle": {
+    "id": "icon_sickle",
+    "path": "./assets/ui/icon_sickle.webp",
+    "category": "ui",
+    "width": 187,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "panel_wood": {
+    "id": "panel_wood",
+    "path": "./assets/ui/panel_wood.webp",
+    "category": "ui",
+    "width": 220,
+    "height": 170,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "btn_green_coin": {
+    "id": "btn_green_coin",
+    "path": "./assets/ui/btn_green_coin.webp",
+    "category": "ui",
+    "width": 220,
+    "height": 148,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "bush_flower": {
+    "id": "bush_flower",
+    "path": "./assets/decorations/bush_flower.webp",
+    "category": "decorations",
+    "width": 360,
+    "height": 307,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.84
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "rock_moss": {
+    "id": "rock_moss",
+    "path": "./assets/decorations/rock_moss.webp",
+    "category": "decorations",
+    "width": 360,
+    "height": 265,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.82
+    },
+    "footprint": "1x1",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "soft_ellipse",
+    "collisionFootprint": "1x1"
+  },
+  "icon_feed": {
+    "id": "icon_feed",
+    "path": "./assets/ui/icon_feed.webp",
+    "category": "ui",
+    "width": 220,
+    "height": 212,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "icon_egg_milk": {
+    "id": "icon_egg_milk",
+    "path": "./assets/ui/icon_egg_milk.webp",
+    "category": "ui",
+    "width": 220,
+    "height": 194,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "icon_star": {
+    "id": "icon_star",
+    "path": "./assets/ui/icon_star.webp",
+    "category": "ui",
+    "width": 212,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "icon_shop": {
+    "id": "icon_shop",
+    "path": "./assets/ui/icon_shop.webp",
+    "category": "ui",
+    "width": 211,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "icon_settings": {
+    "id": "icon_settings",
+    "path": "./assets/ui/icon_settings.webp",
+    "category": "ui",
+    "width": 210,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  },
+  "icon_diamond": {
+    "id": "icon_diamond",
+    "path": "./assets/ui/icon_diamond.webp",
+    "category": "ui",
+    "width": 220,
+    "height": 220,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "footprint": "UI",
+    "direction": "SE",
+    "frameCount": 1,
+    "frameDurationMs": 0,
+    "shadow": "none",
+    "collisionFootprint": "none"
+  }
+}
