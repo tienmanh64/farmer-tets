@@ -20,7 +20,7 @@ export function createInitialNpcs() {
       wpIndex: 0, waitTimer: 2.0, speed: 0.7
     },
     {
-      id: 'npc_vendor', name: 'Người bán hàng', sprite: 'characters/vendor_with_stall',
+      id: 'npc_vendor', name: 'Người bán hàng', sprite: 'characters/vendor',
       role: 'vendor', state: 'tending', gx: 5.2, gy: 16.2, flipX: false,
       route: [{ gx: 5.2, gy: 16.2, act: 'tending' }],
       wpIndex: 0, waitTimer: 99, speed: 0.4
@@ -72,6 +72,7 @@ export class NpcSystem {
     if (!this.state.npcs || !this.state.npcs.length) {
       this.state.npcs = createInitialNpcs();
     }
+    for (const n of this.state.npcs) if (n.role === 'vendor') n.sprite = 'characters/vendor';
   }
 
   update(dt, now = Date.now()) {

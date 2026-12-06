@@ -1,0 +1,73 @@
+{
+  "testedAt": "2026-12-06T10:46:24Z",
+  "environment": "Node.js ESM; renderer draw calls use mock Canvas, not a browser screenshot",
+  "tests": [
+    {
+      "name": "All configured sprites, sheets and item/recipe icons exist, PNG dimensions valid",
+      "status": "PASS"
+    },
+    {
+      "name": "Soybean and sugarcane each have five distinct named stages and harvest correct item",
+      "status": "PASS"
+    },
+    {
+      "name": "Starter wheat harvest, silo overflow protection, offline timestamp",
+      "status": "PASS"
+    },
+    {
+      "name": "Land animals require feed; products collected once per cycle",
+      "status": "PASS"
+    },
+    {
+      "name": "Aquaculture: four species, empty ponds, purchase, feeding, offline growth, removal on harvest",
+      "status": "PASS"
+    },
+    {
+      "name": "Aquatic harvesting does not destroy stock when barn is full; collection-all handles removals",
+      "status": "PASS"
+    },
+    {
+      "name": "Aquaculture is level gated; order pools exclude unavailable stock sources",
+      "status": "PASS"
+    },
+    {
+      "name": "Feed mill produces aquatic feed using correct ingredients, once per queue entry",
+      "status": "PASS"
+    },
+    {
+      "name": "Two new machines: grain flour, bottled honey; moving preserves active queue",
+      "status": "PASS"
+    },
+    {
+      "name": "Truck: deduction and reward exactly once, cannot place on existing plot",
+      "status": "PASS"
+    },
+    {
+      "name": "Boat: crate filled once, round trip, bonus claimed once",
+      "status": "PASS"
+    },
+    {
+      "name": "Save JSON backup roundtrip keeps IDs, stocks and queues",
+      "status": "PASS"
+    },
+    {
+      "name": "Renderer draw-call smoke test: one sprite per crop, water-only terrain, fence back before animals/front, isolated vendor",
+      "status": "PASS"
+    }
+  ],
+  "version": "2.1.1",
+  "newItemIconsVerified": [
+    "assets/items/egg.png",
+    "assets/items/milk.png",
+    "assets/items/flour.png",
+    "assets/items/bottled_honey.png",
+    "assets/items/corn_bread.png",
+    "assets/items/carrot_pie.png",
+    "assets/items/honey_cake.png",
+    "assets/items/syrup.png",
+    "assets/items/beeswax.png",
+    "assets/items/aquatic_feed.png",
+    "assets/items/nail.png",
+    "assets/items/plank.png"
+  ]
+}

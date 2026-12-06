@@ -1,150 +1,152 @@
 /**
- * Farmers Foundation 1.0 — Core Game Engine Orchestrator
- * Cleanly coordinates all independent system modules (Sections 04 & 18).
+ * Farmers Core Game Engine — Central State Orchestrator
+ * Coordinates all 15+ modular systems with a single shared state tree.
  */
-import { SaveManager } from '../systems/save.js';
-import { AuthManager } from '../systems/auth.js';
-import { InventorySystem } from '../systems/inventory.js';
-import { EconomySystem } from '../systems/economy.js';
-import { ProgressionSystem } from '../systems/progression.js';
-import { FarmingSystem } from '../systems/farming.js';
-import { AnimalsSystem } from '../systems/animals.js';
-import { ProductionSystem } from '../systems/production.js';
-import { OrdersSystem } from '../systems/orders.js';
-import { BoatSystem } from '../systems/boat.js';
-import { ShopSystem } from '../systems/shop.js';
+import { EventBus } from './event-bus.js';
+import { WorldManager } from '../world/world.js';
+import { InventorySystem } from '../inventory/inventory.js';
+import { EconomySystem } from '../economy/economy.js';
+import { ProgressionSystem } from '../progression/progression.js';
+import { FarmingSystem } from '../farming/farming.js';
+import { AnimalsSystem } from '../animals/animals.js';
+import { ProductionSystem } from '../production/production.js';
+import { OrdersSystem } from '../orders/orders.js';
+import { BoatSystem } from '../boats/boats.js';
+import { BeekeepingSystem } from '../beekeeping/beekeeping.js';
+import { ShopSystem } from '../shop/shop.js';
+import { NpcSystem, createInitialNpcs } from '../npc/npc.js';
+import { BuildingSystem } from '../building/building.js';
+import { SaveManager } from '../save/save.js';
+import { CloudSyncAdapter } from '../save/cloud-sync.js';
 
-export function createStarterState() {
-  const now = Date.now();
-  // Section 04: Exact starter farm layout (6 plots, 1 chicken pen, 1 feed mill, locked boat)
-  const plots = [
-    { id: 'plot_1', gx: 5, gy: 11, cropId: 'wheat', plantedAt: now - 16000 },
-    { id: 'plot_2', gx: 6, gy: 11, cropId: 'wheat', plantedAt: now - 16000 },
-    { id: 'plot_3', gx: 7, gy: 11, cropId: 'wheat', plantedAt: now - 16000 },
-    { id: 'plot_4', gx: 5, gy: 12, cropId: null, plantedAt: 0 },
-    { id: 'plot_5', gx: 6, gy: 12, cropId: null, plantedAt: 0 },
-    { id: 'plot_6', gx: 7, gy: 12, cropId: null, plantedAt: 0 },
-  ];
-
+export function createStarterState(now = Date.now()) {
   return {
     farmName: 'Farmers',
     level: 1,
     xp: 0,
-    coins: 260,
+    coins: 280,
     diamonds: 15,
-    siloCap: 50,
-    barnCap: 50,
-    siloLevel: 1,
-    barnLevel: 1,
-    inv: {
-      wheat: 6,
-      corn: 4,
+    siloCapacity: 50,
+    barnCapacity: 50,
+    unlockedExpansion: false,
+    inventory: {
+      wheat: 8,
+      corn: 5,
       chicken_feed: 4,
       egg: 2,
-      nail: 1,
-      screw: 1,
-      wood_panel: 1,
-      bolt: 1,
-      plank: 1,
-      duct_tape: 1,
+      nail: 2,
+      plank: 2
     },
-    plots,
-    pens: [
-      {
-        id: 'pen_chicken',
-        animalId: 'chicken',
-        gx: 5.5,
-        gy: 7.8,
-        animals: [
-          { id: 'chk_1', status: 'hungry', stateAt: now, ox: -0.45, oy: -0.25, vx: 0, vy: 0, facing: 1, nextMoveAt: now + 1800 },
-          { id: 'chk_2', status: 'ready',  stateAt: now - 30000, ox: 0.45, oy: 0.25, vx: 0, vy: 0, facing: -1, nextMoveAt: now + 2600 },
-        ],
-      },
+    plots: [
+      { id: 'plot_1', gx: 5, gy: 10, cropId: 'wheat', plantedAt: now - 20000 },
+      { id: 'plot_2', gx: 6, gy: 10, cropId: 'wheat', plantedAt: now - 20000 },
+      { id: 'plot_3', gx: 7, gy: 10, cropId: 'corn',  plantedAt: now - 12000 },
+      { id: 'plot_4', gx: 5, gy: 11, cropId: null,    plantedAt: 0 },
+      { id: 'plot_5', gx: 6, gy: 11, cropId: null,    plantedAt: 0 },
+      { id: 'plot_6', gx: 7, gy: 11, cropId: null,    plantedAt: 0 }
+    ],
+    buildings: [
+      { id: 'bld_farmhouse', type: 'farmhouse', name: 'Nhà nông trại', gx: 4, gy: 4, footprint: [3, 3], sprite: 'buildings/farmhouse', drawW: 255 },
+      { id: 'bld_barn',      type: 'barn',      name: 'Nhà kho',       gx: 8, gy: 4, footprint: [2, 2], sprite: 'buildings/barn',      drawW: 200 },
+      { id: 'bld_silo',      type: 'silo',      name: 'Silo',          gx: 10, gy: 4, footprint: [1, 1], sprite: 'buildings/silo',     drawW: 125 },
+      { id: 'bld_dock',      type: 'dock',      name: 'Bến thuyền',    gx: 10, gy: 2, footprint: [2, 2], sprite: 'buildings/dock',     drawW: 185 },
+      { id: 'bld_orders',    type: 'order_board', name: 'Bảng đơn hàng', gx: 8, gy: 13, footprint: [1, 1], sprite: 'buildings/order_board', drawW: 112 },
+      { id: 'bld_market',    type: 'market',    name: 'Quầy ven đường', gx: 4, gy: 15, footprint: [2, 2], sprite: 'buildings/market',   drawW: 178 }
     ],
     machines: [
-      { id: 'mach_feed_mill', machineId: 'feed_mill', gx: 11.0, gy: 10.0, slots: 2, queue: [], ready: [] },
+      { id: 'mach_feed_mill_1', type: 'feed_mill', gx: 11, gy: 6, footprint: [2, 2], queue: [], readyOutputs: [] }
+    ],
+    pens: [
+      {
+        id: 'pen_chicken_1', animalType: 'chicken', gx: 10, gy: 10, footprint: [2, 2],
+        animals: [
+          { id: 'chicken_1', state: 'hungry', visualSubState: 'walking', fedAt: 0, ox: -0.35, oy: -0.1, flipX: false },
+          { id: 'chicken_2', state: 'ready',  visualSubState: 'goofy',   fedAt: now - 30000, ox: 0.25, oy: 0.15, flipX: true },
+          { id: 'chicken_3', state: 'hungry', visualSubState: 'goofy',   fedAt: 0, ox: 0.05, oy: -0.3, flipX: false }
+        ]
+      }
+    ],
+    beehive: null,
+    roads: [],
+    decorations: [
+      { id: 'dec_1', type: 'tree_leafy',     gx: 1, gy: 4 },
+      { id: 'dec_2', type: 'tree_pine',      gx: 2, gy: 5 },
+      { id: 'dec_3', type: 'tree_apple',     gx: 13, gy: 4 },
+      { id: 'dec_4', type: 'tree_flowering', gx: 3, gy: 8 },
+      { id: 'dec_5', type: 'bush_pink',      gx: 8, gy: 8 },
+      { id: 'dec_6', type: 'bush_white',     gx: 9, gy: 8 },
+      { id: 'dec_7', type: 'tree_leafy',     gx: 1, gy: 15 },
+      { id: 'dec_8', type: 'tree_pine',      gx: 15, gy: 16 },
+      { id: 'dec_9', type: 'rocks',          gx: 13, gy: 12 }
     ],
     orders: [],
-    truck: { active: false, startedAt: 0, durationMs: 6500, pendingCoins: 0, pendingXp: 0, paid: true },
-    boat: { status: 'locked', stateAt: 0, returnAt: 0, crates: [] },
-    shopSlots: [null, null, null, null, null, null],
-    _savedAt: now,
+    truck: {
+      status: 'idle', departedAt: 0, tripDurationSec: 10,
+      pendingCoins: 0, pendingXp: 0, rewardClaimed: true, progress: 0
+    },
+    boat: {
+      unlocked: false, status: 'docked', crates: [],
+      departedAt: 0, transitSec: 20, riverX: 0,
+      bonusCoins: 100, bonusXp: 40, pendingBonusCoins: 0, pendingBonusXp: 0, rewardClaimed: true
+    },
+    shopSlots: [null, null, null, null],
+    npcs: createInitialNpcs()
   };
 }
 
 export class GameEngine {
   constructor() {
-    this.state = null;
-    this.listeners = new Set();
+    this.bus = new EventBus();
     this.saveManager = new SaveManager();
-    this.auth = new AuthManager();
-    this.inventory = new InventorySystem(this);
-    this.economy = new EconomySystem(this);
-    this.progression = new ProgressionSystem(this);
-    this.farming = new FarmingSystem(this);
-    this.animals = new AnimalsSystem(this);
-    this.production = new ProductionSystem(this);
-    this.orders = new OrdersSystem(this);
-    this.boat = new BoatSystem(this);
-    this.shop = new ShopSystem(this);
-  }
+    this.cloudSync = new CloudSyncAdapter();
+    this.world = new WorldManager();
 
-  onChange(fn) {
-    this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
-  }
+    const loaded = this.saveManager.load();
+    this.state = loaded?.state || createStarterState();
+    this.world.applyStateOverrides(this.state);
 
-  emit(event) {
-    for (const fn of this.listeners) fn(this.state, event);
-  }
+    this.economy = new EconomySystem(this.state, this.bus);
+    this.inventory = new InventorySystem(this.state, this.bus);
+    this.progression = new ProgressionSystem(this.state, this.economy, this.inventory, this.bus);
+    this.farming = new FarmingSystem(this.state, this.inventory, this.economy, this.progression, this.world, this.bus);
+    this.animals = new AnimalsSystem(this.state, this.inventory, this.economy, this.progression, this.bus);
+    this.production = new ProductionSystem(this.state, this.inventory, this.progression, this.bus);
+    this.orders = new OrdersSystem(this.state, this.inventory, this.economy, this.progression, this.bus);
+    this.boats = new BoatSystem(this.state, this.inventory, this.economy, this.progression, this.bus);
+    this.beekeeping = new BeekeepingSystem(this.state, this.inventory, this.economy, this.progression, this.world, this.bus);
+    this.shop = new ShopSystem(this.state, this.inventory, this.economy, this.bus);
+    this.npc = new NpcSystem(this.state, this.shop);
+    this.building = new BuildingSystem(this.state, this.economy, this.inventory, this.world, this.beekeeping, this.bus);
 
-  notify(text, kind = 'info') {
-    this.emit({ type: 'toast', text, kind });
-  }
-
-  init() {
-    const local = this.saveManager.loadLocal();
-    this.state = local ? { ...createStarterState(), ...local } : createStarterState();
+    // Offline catch-up on boot
+    const now = Date.now();
     this.orders.ensureOrders();
-    this.tick(Date.now());
-    this.save();
+    this.shop.ensureSlots();
+    this.animals.syncOffline(now);
+    this.production.update(now);
+    this.orders.update(now);
+    this.boats.update(now);
+    this.beekeeping.update(0, now);
 
-    if (!local) {
-      this.saveManager.recoverIDB().then((rec) => {
-        if (rec) {
-          this.state = { ...createStarterState(), ...rec };
-          this.orders.ensureOrders();
-          this.tick(Date.now());
-          this.notify('Đã khôi phục tiến trình nông trại.', 'good');
-          this.emit({ type: 'hud' });
-        }
-      });
+    this.autoSaveTimer = 0;
+  }
+
+  tick(dt, now = Date.now()) {
+    this.animals.update(dt, now);
+    this.production.update(now);
+    this.orders.update(now);
+    this.boats.update(now);
+    this.beekeeping.update(dt, now);
+    this.npc.update(dt, now);
+
+    this.autoSaveTimer += dt;
+    if (this.autoSaveTimer >= 5) {
+      this.autoSaveTimer = 0;
+      this.saveManager.save(this.state);
     }
-    return this.state;
   }
 
-  save() {
-    this.saveManager.save(this.state);
-  }
-
-  reset() {
-    this.saveManager.clear();
-    this.state = createStarterState();
-    this.orders.ensureOrders();
-    this.save();
-    this.emit({ type: 'hud' });
-    this.notify('Đã khởi tạo lại nông trại mới.', 'good');
-  }
-
-  tick(now = Date.now()) {
-    const c1 = this.animals.tick(now);
-    const c2 = this.production.tick(now);
-    const c3 = this.orders.tick(now);
-    const c4 = this.boat.tick(now);
-    const c5 = this.shop.tick(now);
-    if (c1 || c2 || c3 || c4 || c5) {
-      this.save();
-      this.emit({ type: 'tick' });
-    }
+  saveNow() {
+    return this.saveManager.save(this.state);
   }
 }

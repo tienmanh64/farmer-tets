@@ -441,257 +441,287 @@
   "crops/wheat_seeded": {
     "file": "crops/wheat_seeded.png",
     "size": [
-      87,
-      95
+      91,
+      58
     ],
     "anchor": [
-      44,
-      94
+      45.0,
+      55
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 69,
+    "containsSoil": true
   },
   "crops/wheat_sprout": {
     "file": "crops/wheat_sprout.png",
     "size": [
-      71,
-      64
+      75,
+      68
     ],
     "anchor": [
-      36,
-      63
+      36.79,
+      65
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 65,
+    "containsSoil": true
   },
   "crops/wheat_young": {
     "file": "crops/wheat_young.png",
     "size": [
-      69,
-      75
+      73,
+      79
     ],
     "anchor": [
-      34,
-      74
+      36.0,
+      76
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 63,
+    "containsSoil": true
   },
   "crops/wheat_growing": {
     "file": "crops/wheat_growing.png",
     "size": [
-      81,
-      92
+      85,
+      96
     ],
     "anchor": [
-      40,
+      41.5,
       91
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 64,
+    "containsSoil": true
   },
   "crops/wheat_ripe": {
     "file": "crops/wheat_ripe.png",
     "size": [
-      96,
-      94
+      100,
+      98
     ],
     "anchor": [
-      48,
+      49.0,
       93
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 73,
+    "containsSoil": true
   },
   "crops/corn_seeded": {
     "file": "crops/corn_seeded.png",
     "size": [
-      84,
-      49
+      88,
+      53
     ],
     "anchor": [
-      42,
-      48
+      43.84,
+      51
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 64,
+    "containsSoil": true
   },
   "crops/corn_sprout": {
     "file": "crops/corn_sprout.png",
     "size": [
-      67,
-      66
+      71,
+      70
     ],
     "anchor": [
-      34,
-      65
+      34.63,
+      68
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 61,
+    "containsSoil": true
   },
   "crops/corn_young": {
     "file": "crops/corn_young.png",
     "size": [
-      71,
-      71
+      75,
+      75
     ],
     "anchor": [
-      36,
-      70
+      35.5,
+      73
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 58,
+    "containsSoil": true
   },
   "crops/corn_growing": {
     "file": "crops/corn_growing.png",
     "size": [
-      81,
-      82
+      85,
+      86
     ],
     "anchor": [
-      40,
-      81
+      40.5,
+      84
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 56,
+    "containsSoil": true
   },
   "crops/corn_ripe": {
     "file": "crops/corn_ripe.png",
     "size": [
-      97,
-      82
+      101,
+      86
     ],
     "anchor": [
-      48,
-      81
+      50.0,
+      84
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 61,
+    "containsSoil": true
   },
   "crops/carrot_seeded": {
     "file": "crops/carrot_seeded.png",
     "size": [
-      81,
-      47
+      85,
+      51
     ],
     "anchor": [
-      40,
-      46
+      42.71,
+      48
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 60,
+    "containsSoil": true
   },
   "crops/carrot_sprout": {
     "file": "crops/carrot_sprout.png",
     "size": [
-      66,
-      52
+      70,
+      56
     ],
     "anchor": [
-      33,
-      51
+      34.5,
+      53
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 62,
+    "containsSoil": true
   },
   "crops/carrot_young": {
     "file": "crops/carrot_young.png",
     "size": [
-      64,
-      56
+      68,
+      60
     ],
     "anchor": [
-      32,
-      55
+      33.49,
+      57
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 58,
+    "containsSoil": true
   },
   "crops/carrot_growing": {
     "file": "crops/carrot_growing.png",
     "size": [
-      82,
-      68
+      86,
+      72
     ],
     "anchor": [
-      41,
+      42.0,
       67
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 63,
+    "containsSoil": true
   },
   "crops/carrot_ripe": {
     "file": "crops/carrot_ripe.png",
     "size": [
-      97,
-      72
+      101,
+      76
     ],
     "anchor": [
-      48,
-      71
+      50.5,
+      73
     ],
-    "anchor_status": "estimated; calibrate in engine",
+    "anchor_status": "estimated from soil pixels; verify visually",
     "footprint_tiles": [
       1,
       1
     ],
-    "type": "static"
+    "type": "static",
+    "soilWidth": 70,
+    "containsSoil": true
   },
   "terrain/grass_flowers": {
     "file": "terrain/grass_flowers.png",
@@ -1387,6 +1417,1429 @@
     ],
     "anchor_status": "estimated; calibrate in engine",
     "footprint_tiles": null,
+    "type": "static"
+  },
+  "aquaculture/feeding_raft": {
+    "file": "aquaculture/feeding_raft.png",
+    "size": [
+      398,
+      341
+    ],
+    "type": "static",
+    "anchor": [
+      199.0,
+      340
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "aquaculture/shrimp": {
+    "file": "aquaculture/shrimp.png",
+    "size": [
+      334,
+      307
+    ],
+    "type": "static",
+    "anchor": [
+      167.0,
+      306
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "aquaculture/catfish": {
+    "file": "aquaculture/catfish.png",
+    "size": [
+      378,
+      293
+    ],
+    "type": "static",
+    "anchor": [
+      189.0,
+      292
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "aquaculture/tilapia": {
+    "file": "aquaculture/tilapia.png",
+    "size": [
+      372,
+      282
+    ],
+    "type": "static",
+    "anchor": [
+      186.0,
+      281
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "aquaculture/crab": {
+    "file": "aquaculture/crab.png",
+    "size": [
+      374,
+      298
+    ],
+    "type": "static",
+    "anchor": [
+      187.0,
+      297
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "aquaculture/fish_pond": {
+    "file": "aquaculture/fish_pond.png",
+    "size": [
+      399,
+      334
+    ],
+    "type": "static",
+    "anchor": [
+      199.5,
+      333
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "aquaculture/lotus_decor": {
+    "file": "aquaculture/lotus_decor.png",
+    "size": [
+      388,
+      284
+    ],
+    "type": "static",
+    "anchor": [
+      194.0,
+      283
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/grain_mill": {
+    "file": "machines/grain_mill.png",
+    "size": [
+      327,
+      364
+    ],
+    "type": "static",
+    "anchor": [
+      163.5,
+      363
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/seed_planter": {
+    "file": "machines/seed_planter.png",
+    "size": [
+      330,
+      294
+    ],
+    "type": "static",
+    "anchor": [
+      165.0,
+      293
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/aquaculture_filter": {
+    "file": "machines/aquaculture_filter.png",
+    "size": [
+      380,
+      352
+    ],
+    "type": "static",
+    "anchor": [
+      190.0,
+      351
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/water_pump": {
+    "file": "machines/water_pump.png",
+    "size": [
+      357,
+      315
+    ],
+    "type": "static",
+    "anchor": [
+      178.5,
+      314
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/plow": {
+    "file": "machines/plow.png",
+    "size": [
+      287,
+      224
+    ],
+    "type": "static",
+    "anchor": [
+      143.5,
+      223
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/feed_mixer": {
+    "file": "machines/feed_mixer.png",
+    "size": [
+      325,
+      343
+    ],
+    "type": "static",
+    "anchor": [
+      162.5,
+      342
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/tractor": {
+    "file": "machines/tractor.png",
+    "size": [
+      365,
+      321
+    ],
+    "type": "static",
+    "anchor": [
+      182.5,
+      320
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/honey_extractor": {
+    "file": "machines/honey_extractor.png",
+    "size": [
+      273,
+      367
+    ],
+    "type": "static",
+    "anchor": [
+      136.5,
+      366
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/forklift": {
+    "file": "machines/forklift.png",
+    "size": [
+      381,
+      327
+    ],
+    "type": "static",
+    "anchor": [
+      190.5,
+      326
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "machines/combine_harvester": {
+    "file": "machines/combine_harvester.png",
+    "size": [
+      367,
+      311
+    ],
+    "type": "static",
+    "anchor": [
+      183.5,
+      310
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "terrain/road_12": {
+    "file": "terrain/road_12.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_6": {
+    "file": "terrain/road_6.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_0": {
+    "file": "terrain/road_0.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_4": {
+    "file": "terrain/water_pure_4.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_14": {
+    "file": "terrain/road_14.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/grass_flat_2": {
+    "file": "terrain/grass_flat_2.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_0": {
+    "file": "terrain/water_pure_0.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_10": {
+    "file": "terrain/road_10.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_11": {
+    "file": "terrain/road_11.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_8": {
+    "file": "terrain/road_8.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/grass_flat_1": {
+    "file": "terrain/grass_flat_1.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_5": {
+    "file": "terrain/road_5.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_1": {
+    "file": "terrain/road_1.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_7": {
+    "file": "terrain/water_pure_7.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_13": {
+    "file": "terrain/road_13.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_1": {
+    "file": "terrain/water_pure_1.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_2": {
+    "file": "terrain/road_2.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_15": {
+    "file": "terrain/road_15.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/riverbank_flat": {
+    "file": "terrain/riverbank_flat.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/grass_flat": {
+    "file": "terrain/grass_flat.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_4": {
+    "file": "terrain/road_4.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_6": {
+    "file": "terrain/water_pure_6.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/grass_flat_3": {
+    "file": "terrain/grass_flat_3.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_2": {
+    "file": "terrain/water_pure_2.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_3": {
+    "file": "terrain/water_pure_3.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_9": {
+    "file": "terrain/road_9.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_7": {
+    "file": "terrain/road_7.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/road_3": {
+    "file": "terrain/road_3.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "terrain/water_pure_5": {
+    "file": "terrain/water_pure_5.png",
+    "size": [
+      256,
+      128
+    ],
+    "type": "terrain_flat",
+    "anchor": [
+      128.0,
+      64.0
+    ],
+    "anchor_status": "estimated; verify in renderer",
+    "footprint_tiles": [
+      1,
+      1
+    ]
+  },
+  "items/brown_sugar": {
+    "file": "items/brown_sugar.png",
+    "size": [
+      256,
+      234
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      233
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "items/bread": {
+    "file": "items/bread.png",
+    "size": [
+      256,
+      205
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      204
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "items/cream": {
+    "file": "items/cream.png",
+    "size": [
+      256,
+      238
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      237
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "items/bacon": {
+    "file": "items/bacon.png",
+    "size": [
+      256,
+      205
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      204
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "items/cheese": {
+    "file": "items/cheese.png",
+    "size": [
+      256,
+      232
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      231
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "items/butter": {
+    "file": "items/butter.png",
+    "size": [
+      256,
+      206
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      205
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "items/white_sugar": {
+    "file": "items/white_sugar.png",
+    "size": [
+      256,
+      236
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      235
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "items/wool": {
+    "file": "items/wool.png",
+    "size": [
+      256,
+      248
+    ],
+    "type": "static",
+    "anchor": [
+      128.0,
+      247
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "buildings/chicken_pen_front": {
+    "file": "buildings/chicken_pen_front.png",
+    "size": [
+      271,
+      207
+    ],
+    "type": "static",
+    "anchor": [
+      135.5,
+      206
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "buildings/cow_pen_front": {
+    "file": "buildings/cow_pen_front.png",
+    "size": [
+      272,
+      212
+    ],
+    "type": "static",
+    "anchor": [
+      136.0,
+      211
+    ],
+    "anchor_status": "estimated; verify in renderer"
+  },
+  "crops/potato_expansion_ripe": {
+    "file": "crops/potato_expansion_ripe.png",
+    "size": [
+      312,
+      365
+    ],
+    "type": "static",
+    "anchor": [
+      161.0,
+      365
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 273,
+    "containsSoil": true
+  },
+  "crops/cucumber_expansion_ripe": {
+    "file": "crops/cucumber_expansion_ripe.png",
+    "size": [
+      318,
+      378
+    ],
+    "type": "static",
+    "anchor": [
+      164.0,
+      378
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 273,
+    "containsSoil": true
+  },
+  "crops/sugarcane_young": {
+    "file": "crops/sugarcane_young.png",
+    "size": [
+      261,
+      238
+    ],
+    "type": "static",
+    "anchor": [
+      130.0,
+      234
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 233,
+    "containsSoil": true
+  },
+  "crops/soybean_sprout": {
+    "file": "crops/soybean_sprout.png",
+    "size": [
+      262,
+      159
+    ],
+    "type": "static",
+    "anchor": [
+      130.0,
+      155
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 231,
+    "containsSoil": true
+  },
+  "crops/soybean_ripe": {
+    "file": "crops/soybean_ripe.png",
+    "size": [
+      286,
+      289
+    ],
+    "type": "static",
+    "anchor": [
+      148.5,
+      285
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 236,
+    "containsSoil": true
+  },
+  "crops/peanut_expansion_ripe": {
+    "file": "crops/peanut_expansion_ripe.png",
+    "size": [
+      317,
+      358
+    ],
+    "type": "static",
+    "anchor": [
+      158.0,
+      358
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 273,
+    "containsSoil": true
+  },
+  "crops/cabbage_expansion_ripe": {
+    "file": "crops/cabbage_expansion_ripe.png",
+    "size": [
+      322,
+      322
+    ],
+    "type": "static",
+    "anchor": [
+      159.0,
+      322
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 277,
+    "containsSoil": true
+  },
+  "crops/plot_empty": {
+    "file": "crops/plot_empty.png",
+    "size": [
+      357,
+      218
+    ],
+    "type": "static",
+    "anchor": [
+      175.0,
+      214
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 231,
+    "containsSoil": true
+  },
+  "crops/sugarcane_expansion_ripe": {
+    "file": "crops/sugarcane_expansion_ripe.png",
+    "size": [
+      320,
+      375
+    ],
+    "type": "static",
+    "anchor": [
+      160.5,
+      375
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 268,
+    "containsSoil": true
+  },
+  "crops/strawberry_expansion_ripe": {
+    "file": "crops/strawberry_expansion_ripe.png",
+    "size": [
+      316,
+      362
+    ],
+    "type": "static",
+    "anchor": [
+      159.0,
+      362
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 273,
+    "containsSoil": true
+  },
+  "crops/soybean_expansion_ripe": {
+    "file": "crops/soybean_expansion_ripe.png",
+    "size": [
+      298,
+      359
+    ],
+    "type": "static",
+    "anchor": [
+      150.0,
+      359
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 273,
+    "containsSoil": true
+  },
+  "crops/tomato_expansion_ripe": {
+    "file": "crops/tomato_expansion_ripe.png",
+    "size": [
+      298,
+      377
+    ],
+    "type": "static",
+    "anchor": [
+      152.0,
+      377
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 267,
+    "containsSoil": true
+  },
+  "crops/soybean_growing": {
+    "file": "crops/soybean_growing.png",
+    "size": [
+      261,
+      260
+    ],
+    "type": "static",
+    "anchor": [
+      130.0,
+      255
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 235,
+    "containsSoil": true
+  },
+  "crops/chili_expansion_ripe": {
+    "file": "crops/chili_expansion_ripe.png",
+    "size": [
+      315,
+      371
+    ],
+    "type": "static",
+    "anchor": [
+      159.0,
+      371
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 269,
+    "containsSoil": true
+  },
+  "crops/sugarcane_seeded": {
+    "file": "crops/sugarcane_seeded.png",
+    "size": [
+      91,
+      58
+    ],
+    "type": "static",
+    "anchor": [
+      45.0,
+      55
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 69,
+    "containsSoil": true
+  },
+  "crops/soybean_seeded": {
+    "file": "crops/soybean_seeded.png",
+    "size": [
+      91,
+      58
+    ],
+    "type": "static",
+    "anchor": [
+      45.0,
+      55
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 69,
+    "containsSoil": true
+  },
+  "crops/sugarcane_sprout": {
+    "file": "crops/sugarcane_sprout.png",
+    "size": [
+      260,
+      188
+    ],
+    "type": "static",
+    "anchor": [
+      129.5,
+      184
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 238,
+    "containsSoil": true
+  },
+  "crops/soybean_young": {
+    "file": "crops/soybean_young.png",
+    "size": [
+      261,
+      221
+    ],
+    "type": "static",
+    "anchor": [
+      129.5,
+      216
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 236,
+    "containsSoil": true
+  },
+  "crops/pumpkin_expansion_ripe": {
+    "file": "crops/pumpkin_expansion_ripe.png",
+    "size": [
+      333,
+      353
+    ],
+    "type": "static",
+    "anchor": [
+      164.5,
+      353
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 278,
+    "containsSoil": true
+  },
+  "crops/sugarcane_ripe": {
+    "file": "crops/sugarcane_ripe.png",
+    "size": [
+      289,
+      305
+    ],
+    "type": "static",
+    "anchor": [
+      150.28,
+      301
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 232,
+    "containsSoil": true
+  },
+  "crops/sugarcane_growing": {
+    "file": "crops/sugarcane_growing.png",
+    "size": [
+      261,
+      289
+    ],
+    "type": "static",
+    "anchor": [
+      130.0,
+      285
+    ],
+    "anchor_status": "estimated from soil pixels; verify visually",
+    "soilWidth": 233,
+    "containsSoil": true
+  },
+  "animations/cow_goofy_actions/sheet": {
+    "file": "animations/cow_goofy_actions/sheet.png",
+    "size": [
+      1772,
+      886
+    ]
+  },
+  "animations/chicken_actions/sheet": {
+    "file": "animations/chicken_actions/sheet.png",
+    "size": [
+      1772,
+      886
+    ]
+  },
+  "animations/pig_walk/sheet": {
+    "file": "animations/pig_walk/sheet.png",
+    "size": [
+      1772,
+      886
+    ]
+  },
+  "animations/chicken_walk/sheet": {
+    "file": "animations/chicken_walk/sheet.png",
+    "size": [
+      1772,
+      886
+    ]
+  },
+  "characters/vendor": {
+    "file": "characters/vendor.png",
+    "size": [
+      241,
+      310
+    ],
+    "anchor": [
+      120.5,
+      309
+    ],
+    "anchor_status": "estimated; verify in engine",
+    "type": "static",
+    "note": "Visible character cutout, fine edges require art QA."
+  },
+  "buildings/chicken_pen_back": {
+    "file": "buildings/chicken_pen_back.png",
+    "size": [
+      271,
+      207
+    ],
+    "anchor": [
+      135.5,
+      206
+    ],
+    "anchor_status": "estimated; verify in engine",
+    "type": "static"
+  },
+  "buildings/cow_pen_back": {
+    "file": "buildings/cow_pen_back.png",
+    "size": [
+      272,
+      212
+    ],
+    "anchor": [
+      136.0,
+      211
+    ],
+    "anchor_status": "estimated; verify in engine",
+    "type": "static"
+  },
+  "animations/chicken_idle/sheet": {
+    "file": "animations/chicken_idle/sheet.png",
+    "size": [
+      1772,
+      443
+    ],
+    "anchor": [
+      886.0,
+      442
+    ],
+    "anchor_status": "estimated; verify in engine",
+    "type": "animation"
+  },
+  "animations/chicken_peck/sheet": {
+    "file": "animations/chicken_peck/sheet.png",
+    "size": [
+      1772,
+      443
+    ],
+    "anchor": [
+      886.0,
+      442
+    ],
+    "anchor_status": "estimated; verify in engine",
+    "type": "animation"
+  },
+  "animations/cow_chew/sheet": {
+    "file": "animations/cow_chew/sheet.png",
+    "size": [
+      1772,
+      443
+    ],
+    "anchor": [
+      886.0,
+      442
+    ],
+    "anchor_status": "estimated; verify in engine",
+    "type": "animation"
+  },
+  "animations/chicken_goofy/sheet": {
+    "file": "animations/chicken_goofy/sheet.png",
+    "size": [
+      1329,
+      443
+    ],
+    "anchor": [
+      664.5,
+      442
+    ],
+    "anchor_status": "estimated; verify in engine",
+    "type": "animation"
+  },
+  "items/egg": {
+    "file": "items/egg.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/milk": {
+    "file": "items/milk.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/flour": {
+    "file": "items/flour.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/bottled_honey": {
+    "file": "items/bottled_honey.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/corn_bread": {
+    "file": "items/corn_bread.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/carrot_pie": {
+    "file": "items/carrot_pie.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/honey_cake": {
+    "file": "items/honey_cake.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/syrup": {
+    "file": "items/syrup.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/beeswax": {
+    "file": "items/beeswax.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/aquatic_feed": {
+    "file": "items/aquatic_feed.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/nail": {
+    "file": "items/nail.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "type": "static"
+  },
+  "items/plank": {
+    "file": "items/plank.png",
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
     "type": "static"
   }
 }

@@ -1,35 +1,27 @@
 /**
- * Progression Config — Levels 1 to 15 (managed separately per Section 14)
+ * Farmers — Levels 1..15 Progression Configuration (Section 13)
+ * Ensures smooth, soft-lock-free progression with clear unlocks and rewards.
  */
-export const LEVEL_TABLE = [
-  { level: 1,  xpNeed: 35,  bonusCoins: 0,   bonusDiamonds: 0, unlocks: ['crop:wheat', 'crop:corn', 'animal:chicken', 'machine:feed_mill', 'plot_cap:6'] },
-  { level: 2,  xpNeed: 55,  bonusCoins: 60,  bonusDiamonds: 1, unlocks: ['crop:carrot', 'machine:bakery', 'plot_cap:8'] },
-  { level: 3,  xpNeed: 80,  bonusCoins: 80,  bonusDiamonds: 1, unlocks: ['crop:soybean', 'animal:cow', 'plot_cap:10'] },
-  { level: 4,  xpNeed: 110, bonusCoins: 100, bonusDiamonds: 2, unlocks: ['machine:dairy', 'feature:boat', 'plot_cap:12'] },
-  { level: 5,  xpNeed: 145, bonusCoins: 120, bonusDiamonds: 2, unlocks: ['crop:sugarcane', 'machine:sugar_mill', 'plot_cap:14'] },
-  { level: 6,  xpNeed: 185, bonusCoins: 150, bonusDiamonds: 2, unlocks: ['animal:pig', 'plot_cap:16'] },
-  { level: 7,  xpNeed: 230, bonusCoins: 180, bonusDiamonds: 2, unlocks: ['animal:sheep', 'plot_cap:18'] },
-  { level: 8,  xpNeed: 280, bonusCoins: 210, bonusDiamonds: 3, unlocks: ['decor:stone_well', 'plot_cap:20'] },
-  { level: 9,  xpNeed: 340, bonusCoins: 240, bonusDiamonds: 3, unlocks: ['plot_cap:22'] },
-  { level: 10, xpNeed: 410, bonusCoins: 280, bonusDiamonds: 3, unlocks: ['plot_cap:24'] },
-  { level: 11, xpNeed: 490, bonusCoins: 320, bonusDiamonds: 4, unlocks: ['plot_cap:26'] },
-  { level: 12, xpNeed: 580, bonusCoins: 360, bonusDiamonds: 4, unlocks: ['plot_cap:28'] },
-  { level: 13, xpNeed: 680, bonusCoins: 420, bonusDiamonds: 4, unlocks: ['plot_cap:30'] },
-  { level: 14, xpNeed: 800, bonusCoins: 480, bonusDiamonds: 5, unlocks: ['plot_cap:32'] },
-  { level: 15, xpNeed: 950, bonusCoins: 550, bonusDiamonds: 5, unlocks: ['plot_cap:36'] },
+export const MAX_LEVEL = 15;
+
+export const LEVELS = [
+  { level: 1,  xpReq: 0,    coinReward: 0,   diamondReward: 0, maxPlots: 9,  unlocks: ['Lúa mì', 'Ngô', 'Gà', 'Máy thức ăn', 'Đơn xe tải', 'Quầy ven đường'] },
+  { level: 2,  xpReq: 30,   coinReward: 80,  diamondReward: 2, maxPlots: 12, unlocks: ['Cà rốt', 'Lò bánh', 'Bánh mì'] },
+  { level: 3,  xpReq: 80,   coinReward: 120, diamondReward: 2, maxPlots: 15, unlocks: ['Đậu nành', 'Tổ ong & Mật ong'] },
+  { level: 4,  xpReq: 150,  coinReward: 160, diamondReward: 3, maxPlots: 18, unlocks: ['Bò', 'Nhà máy sữa', 'Kem tươi', 'Bánh ngô', 'Bến thuyền giao hàng'] },
+  { level: 5,  xpReq: 250,  coinReward: 200, diamondReward: 3, maxPlots: 21, unlocks: ['Mía', 'Nhà máy đường', 'Đường nâu', 'Mở rộng đất'] },
+  { level: 6,  xpReq: 380,  coinReward: 240, diamondReward: 4, maxPlots: 24, unlocks: ['Bơ', 'Bánh cà rốt', 'Sáp ong', 'Máy xay ngũ cốc'] },
+  { level: 7,  xpReq: 540,  coinReward: 300, diamondReward: 4, maxPlots: 27, unlocks: ['Lợn', 'Thức ăn Lợn', 'Thịt xông khói', 'Ao cá rô phi', 'Thức ăn thủy sản'] },
+  { level: 8,  xpReq: 730,  coinReward: 360, diamondReward: 5, maxPlots: 30, unlocks: ['Đường trắng', '+2 ô quầy ven đường', 'Ao cá da trơn', 'Máy chế biến mật'] },
+  { level: 9,  xpReq: 950,  coinReward: 420, diamondReward: 5, maxPlots: 33, unlocks: ['Phô mai', 'Bánh mật ong', 'Ao tôm'] },
+  { level: 10, xpReq: 1200, coinReward: 500, diamondReward: 6, maxPlots: 36, unlocks: ['Cừu', 'Thức ăn Cừu', 'Len Cừu', 'Ao cua'] },
+  { level: 11, xpReq: 1500, coinReward: 560, diamondReward: 6, maxPlots: 39, unlocks: ['Xi-rô mía'] },
+  { level: 12, xpReq: 1850, coinReward: 640, diamondReward: 7, maxPlots: 42, unlocks: ['Nâng cấp tốc độ thuyền +10%'] },
+  { level: 13, xpReq: 2250, coinReward: 720, diamondReward: 8, maxPlots: 45, unlocks: ['+1 tổ ong bổ sung'] },
+  { level: 14, xpReq: 2700, coinReward: 820, diamondReward: 9, maxPlots: 48, unlocks: ['Thưởng đơn xe tải +10%'] },
+  { level: 15, xpReq: 3200, coinReward: 1000, diamondReward: 12, maxPlots: 52, unlocks: ['Danh hiệu Nông Trại Mẫu Mực'] }
 ];
 
-export function getLevelConfig(level) {
-  return LEVEL_TABLE[Math.min(Math.max(1, level), LEVEL_TABLE.length) - 1];
+export function getLevelInfo(level) {
+  return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, level - 1))];
 }
-
-export function getMaxPlotsForLevel(level) {
-  return Math.min(36, 6 + (level - 1) * 2);
-}
-
-// Section 20: Managed future expansion roadmap (not loaded into Foundation v1.0 loop)
-export const FUTURE_ROADMAP = [
-  '39_crops', 'all_livestock', 'aquaculture', 'beekeeping', 'pets_gameplay',
-  'extra_factories', 'farm_helpers', 'irrigation_system', 'research_lab',
-  'friends_coop', 'seasonal_events', 'weather_day_night', 'map_expansion', 'online_market',
-];

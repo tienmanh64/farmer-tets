@@ -271,7 +271,7 @@ export class UIManager {
         </div>
       `);
       document.getElementById('act-move-plot')?.addEventListener('click', () => {
-        this.setTool({ mode: 'move', entityKind: 'plot', entityId: plot.id, fw: 1, fh: 1, ignoreId: plot.id, sprite: 'crops/wheat_seeded', label: 'Chạm ô trống để di chuyển ô đất' });
+        this.setTool({ mode: 'move', entityKind: 'plot', entityId: plot.id, fw: 1, fh: 1, ignoreId: plot.id, sprite: 'crops/plot_empty', label: 'Chạm ô trống để di chuyển ô đất' });
       });
       return;
     }
@@ -314,12 +314,12 @@ export class UIManager {
     const hungryCount = pen.animals.filter(a => a.state === 'hungry').length;
 
     this.showContextTray(`
-      <div class="tray-title">Chuồng ${def.name} (${pen.animals.length}/${def.maxPerPen}) • Đói: ${hungryCount} • Sẵn sàng: ${readyCount}</div>
+      <div class="tray-title">${def.aquatic ? 'Ao nuôi' : 'Chuồng'} ${def.name} (${pen.animals.length}/${def.maxPerPen}) • Đói: ${hungryCount} • Sẵn sàng: ${readyCount}</div>
       <div class="tray-row">
         <button class="tray-btn primary" id="act-feed-all">${iconHtml('ui/grain')} Cho ăn (${feedQty})</button>
         <button class="tray-btn" id="act-feed-swipe">${iconHtml('ui/heart')} Kéo cho ăn</button>
-        <button class="tray-btn accent" id="act-collect-pen">${iconHtml('ui/basket')} Thu ${def.productName} (${readyCount})</button>
-        <button class="tray-btn" id="act-buy-animal">${iconHtml('ui/add')} Mua ${def.name} (${def.animalCost})</button>
+        <button class="tray-btn accent" id="act-collect-pen">${iconHtml(ALL_ITEMS[def.productId]?.icon || 'ui/basket')} Thu ${def.productName} (${readyCount})</button>
+        <button class="tray-btn" id="act-buy-animal">${iconHtml('ui/add')} ${def.aquatic ? 'Thả giống' : 'Mua'} ${def.name} (${def.animalCost})</button>
         <button class="tray-btn" id="act-move-pen">${iconHtml('ui/move')} Di chuyển</button>
       </div>
     `);
@@ -670,7 +670,7 @@ export class UIManager {
         const owned = this.engine.state.pens.some(p => p.animalType === a.id);
         const locked = a.unlockLevel > lv;
         return `<div class="card-row ${locked ? 'locked' : ''}">
-          <div class="card-left">${iconHtml(a.sprite, a.name, 'item-ico')}<div><strong>Chuồng ${a.name}</strong><small>Giá: ${a.penCost} xu • Sản phẩm: ${a.productName}</small></div></div>
+          <div class="card-left">${iconHtml(a.sprite, a.name, 'item-ico')}<div><strong>${a.aquatic ? 'Ao nuôi' : 'Chuồng'} ${a.name}</strong><small>Giá: ${a.penCost} xu • Sản phẩm: ${a.productName}</small></div></div>
           <button class="btn-sm primary btn-place-item" data-kind="pen" data-id="${a.id}" data-fw="2" data-fh="2" data-spr="${a.penSprite}" ${owned || locked ? 'disabled' : ''}>
             ${owned ? 'Đã xây' : locked ? `Cấp ${a.unlockLevel}` : 'Đặt xây'}
           </button>
@@ -681,8 +681,8 @@ export class UIManager {
       const maxPlots = getLevelInfo(lv).maxPlots;
       itemsHtml = `
         <div class="card-row">
-          <div class="card-left">${iconHtml('crops/wheat_seeded', 'Ô đất', 'item-ico')}<div><strong>Mua thêm ô đất (${this.engine.state.plots.length}/${maxPlots})</strong><small>Giá: ${plotCost} xu</small></div></div>
-          <button class="btn-sm primary btn-place-item" data-kind="plot" data-id="plot" data-fw="1" data-fh="1" data-spr="crops/wheat_seeded" ${this.engine.state.plots.length >= maxPlots ? 'disabled' : ''}>Đặt ô đất</button>
+          <div class="card-left">${iconHtml('crops/plot_empty', 'Ô đất', 'item-ico')}<div><strong>Mua thêm ô đất (${this.engine.state.plots.length}/${maxPlots})</strong><small>Giá: ${plotCost} xu</small></div></div>
+          <button class="btn-sm primary btn-place-item" data-kind="plot" data-id="plot" data-fw="1" data-fh="1" data-spr="crops/plot_empty" ${this.engine.state.plots.length >= maxPlots ? 'disabled' : ''}>Đặt ô đất</button>
         </div>
         <div class="card-row ${lv < 5 ? 'locked' : ''}">
           <div class="card-left">${iconHtml('ui/shovel', 'Mở đất', 'item-ico')}<div><strong>Mở rộng khu đất phía Đông</strong><small>Giá: 300 xu • Mở Cấp 5</small></div></div>
@@ -700,7 +700,7 @@ export class UIManager {
     this.openModalWith('Xây dựng & Trang trí', `
       <div class="tab-bar">
         <button class="tab-btn ${tab === 'machines' ? 'active' : ''}" id="btab-machines">Nhà máy & Ong</button>
-        <button class="tab-btn ${tab === 'animals' ? 'active' : ''}" id="btab-animals">Chuồng nuôi</button>
+        <button class="tab-btn ${tab === 'animals' ? 'active' : ''}" id="btab-animals">Chuồng & Ao nuôi</button>
         <button class="tab-btn ${tab === 'decor' ? 'active' : ''}" id="btab-decor">Đất, Đường & Cây</button>
       </div>
       <div class="card-list">${itemsHtml}</div>

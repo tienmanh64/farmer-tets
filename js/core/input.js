@@ -1,103 +1,105 @@
 /**
- * Input Manager — Smooth Pan, Mouse Wheel Zoom, Pinch Zoom, Tap Hit-Testing,
- * and Drag-Sweep Planting / Harvesting / Feeding across multiple targets.
+ * Unified Pointer & Touch Input Manager
+ * Supports pan, zoom, tap selection, drag/swipe batch planting/harvesting/feeding, and placement preview.
  */
+import { worldToGrid } from '../world/world.js';
+
 export class InputManager {
   constructor(canvas, camera, renderer, callbacks) {
     this.canvas = canvas;
     this.camera = camera;
     this.renderer = renderer;
-    this.callbacks = callbacks || {};
-
-    this.mode = 'none'; // none | pan | sweep | pinch
+    this.cb = callbacks;
+    this.pointers = new Map();
+    this.dragging = false;
+    this.swipeToolActive = false;
     this.lastX = 0;
     this.lastY = 0;
-    this.moved = false;
-    this.sweptIds = new Set();
+    this.downX = 0;
+    this.downY = 0;
     this.pinchDist = 0;
+    this.hadPinch = false;
+    this.hoverGrid = { gx: -1, gy: -1 };
     this.bind();
   }
 
   bind() {
-    const start = (x, y) => {
-      this.lastX = x;
-      this.lastY = y;
-      this.moved = false;
-      this.sweptIds.clear();
-      const hit = this.renderer.hitTest(x, y);
-      if (this.callbacks.canSweep?.(hit)) {
-        this.mode = 'sweep';
-        this.sweptIds.add(hit.id);
-        this.callbacks.onSweep?.(hit);
-        return;
-      }
-      this.mode = 'pan';
-    };
-
-    const move = (x, y) => {
-      const dx = x - this.lastX;
-      const dy = y - this.lastY;
-      if (Math.hypot(dx, dy) > 5) this.moved = true;
-      if (this.mode === 'sweep') {
-        const hit = this.renderer.hitTest(x, y);
-        if (hit && !this.sweptIds.has(hit.id) && this.callbacks.canSweep?.(hit)) {
-          this.sweptIds.add(hit.id);
-          this.callbacks.onSweep?.(hit);
-        }
-        return;
-      }
-      if (this.mode === 'pan') {
-        this.camera.panByScreen(dx, dy);
-        this.lastX = x;
-        this.lastY = y;
-      }
-    };
-
-    const end = (x, y) => {
-      if (this.mode === 'pan' && !this.moved) {
-        const hit = this.renderer.hitTest(x, y);
-        this.callbacks.onTap?.(hit, x, y);
-      }
-      this.mode = 'none';
-    };
-
-    let mDown = false;
-    this.canvas.addEventListener('mousedown', (e) => { if (e.button === 0) { mDown = true; start(e.clientX, e.clientY); } });
-    window.addEventListener('mousemove', (e) => { if (mDown) move(e.clientX, e.clientY); });
-    window.addEventListener('mouseup', (e) => { if (mDown) { mDown = false; end(e.clientX, e.clientY); } });
-    this.canvas.addEventListener('wheel', (e) => {
+    const c = this.canvas;
+    c.addEventListener('pointerdown', (e) => this.onDown(e));
+    window.addEventListener('pointermove', (e) => this.onMove(e));
+    window.addEventListener('pointerup', (e) => this.onUp(e));
+    window.addEventListener('pointercancel', (e) => this.onUp(e));
+    c.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.camera.zoomAtScreen(e.deltaY < 0 ? 1.1 : 0.91, e.clientX, e.clientY);
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      this.camera.zoomAt(factor, e.clientX, e.clientY);
     }, { passive: false });
+  }
 
-    this.canvas.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      if (e.touches.length >= 2) {
-        this.mode = 'pinch';
-        this.pinchDist = Math.max(10, Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY));
-        return;
-      }
-      if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
+  onDown(e) {
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.pointers.size === 2) {
+      this.hadPinch = true;
+      const pts = [...this.pointers.values()];
+      this.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      this.dragging = false;
+      return;
+    }
+    this.hadPinch = false;
+    this.downX = this.lastX = e.clientX;
+    this.downY = this.lastY = e.clientY;
+    this.dragging = true;
+    this.swipeToolActive = this.cb.isSwipeToolActive?.() || false;
+    if (this.swipeToolActive) {
+      this.cb.onSwipeAt?.(e.clientX, e.clientY);
+    }
+  }
 
-    this.canvas.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      if (e.touches.length >= 2 && this.mode === 'pinch') {
-        const d = Math.max(10, Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY));
-        const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        this.camera.zoomAtScreen(d / this.pinchDist, mx, my);
-        this.pinchDist = d;
-        return;
-      }
-      if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
+  onMove(e) {
+    const world = this.camera.screenToWorld(e.clientX, e.clientY);
+    const g = worldToGrid(world.x, world.y);
+    this.hoverGrid = { gx: Math.floor(g.gx), gy: Math.floor(g.gy) };
+    this.cb.onHoverGrid?.(this.hoverGrid);
 
-    this.canvas.addEventListener('touchend', (e) => {
-      if (e.touches.length === 0 && e.changedTouches.length > 0) {
-        if (this.mode !== 'pinch') end(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-        this.mode = 'none';
+    if (!this.pointers.has(e.pointerId)) return;
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (this.pointers.size === 2) {
+      const pts = [...this.pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (this.pinchDist > 0) {
+        const cx = (pts[0].x + pts[1].x) / 2;
+        const cy = (pts[0].y + pts[1].y) / 2;
+        this.camera.zoomAt(dist / this.pinchDist, cx, cy);
       }
-    });
+      this.pinchDist = dist;
+      return;
+    }
+
+    if (!this.dragging) return;
+    const dx = e.clientX - this.lastX;
+    const dy = e.clientY - this.lastY;
+    this.lastX = e.clientX;
+    this.lastY = e.clientY;
+
+    if (this.swipeToolActive) {
+      this.cb.onSwipeAt?.(e.clientX, e.clientY);
+    } else {
+      this.camera.panBy(dx, dy);
+    }
+  }
+
+  onUp(e) {
+    if (!this.pointers.has(e.pointerId)) return;
+    this.pointers.delete(e.pointerId);
+    const moved = Math.hypot(e.clientX - this.downX, e.clientY - this.downY);
+    if (!this.hadPinch && e.type !== 'pointercancel' && this.dragging && moved < 10 && !this.swipeToolActive) {
+      const world = this.camera.screenToWorld(e.clientX, e.clientY);
+      const g = worldToGrid(world.x, world.y);
+      this.cb.onTap?.(e.clientX, e.clientY, Math.floor(g.gx), Math.floor(g.gy));
+    }
+    this.dragging = false;
+    this.swipeToolActive = false;
+    this.pinchDist = 0;
   }
 }

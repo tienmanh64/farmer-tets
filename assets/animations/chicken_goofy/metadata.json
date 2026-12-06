@@ -1,0 +1,13 @@
+{
+  "cols": 3,
+  "rows": 1,
+  "frames": 3,
+  "fps": 5,
+  "source": "chicken_actions",
+  "sourceFrames": [
+    6,
+    7,
+    0
+  ],
+  "note": "Extracted pose sequence; not a new full directional animation."
+}

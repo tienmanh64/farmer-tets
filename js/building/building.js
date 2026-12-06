@@ -55,7 +55,7 @@ export class BuildingSystem {
       animalType,
       gx, gy,
       footprint: [2, 2],
-      animals: [
+      animals: def.aquatic ? [] : [
         { id: `${animalType}_init_1`, state: 'hungry', visualSubState: 'hungry', fedAt: 0, ox: -0.25, oy: 0.1, flipX: false },
         { id: `${animalType}_init_2`, state: 'hungry', visualSubState: 'hungry', fedAt: 0, ox: 0.25, oy: -0.1, flipX: true }
       ]

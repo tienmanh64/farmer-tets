@@ -4,7 +4,7 @@
  * terrain tiles, and icons come directly from Farmers_Asset_Pack.zip.
  */
 import { TILE_W, TILE_H, gridToWorld } from '../world/world.js';
-import { ANIMAL_MAP, MACHINE_MAP, DECOR_MAP } from '../config/content.js';
+import { ANIMAL_MAP, MACHINE_MAP, DECOR_MAP, ALL_ITEMS } from '../config/content.js';
 
 export class Renderer {
   constructor(canvas, engine, world, camera, assets, anim) {
@@ -140,61 +140,62 @@ export class Renderer {
     ctx.scale(this.camera.zoom, this.camera.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
 
-    // Layer 1 & 2: Isometric Terrain Tiles from Farmers_Asset_Pack/terrain/*.png
+    // Flat textured 2:1 terrain: use a distinct water-only tile and road connectors based on neighboring tiles.
+    const isRoad = (x,y) => ['dirt_path','path_cross','path_corner'].includes(this.world.tiles[y]?.[x]);
+    const waterFrame = Math.floor(this.anim.time * 4) % 8;
     for (let gy = 0; gy < this.world.rows; gy++) {
       for (let gx = 0; gx < this.world.cols; gx++) {
         const t = this.world.tiles[gy][gx];
-        const pos = gridToWorld(gx + 0.5, gy + 0.5);
-        const spriteKey = t === 'locked' ? 'terrain/grass' : `terrain/${t}`;
-        this.drawSprite(spriteKey, pos.x, pos.y + 10, TILE_W + 4, {
-          anchorY: 0.55,
-          alpha: t === 'locked' ? 0.68 : 1
-        });
+        const pos = gridToWorld(gx + .5, gy + .5);
+        let key = 'terrain/grass_flat';
+        const variant = (gx * 31 + gy * 17) % 4;
+        if (variant) key += '_' + variant;
+        if (t === 'water_edge') key = 'terrain/water_pure_' + waterFrame;
+        else if (t === 'riverbank') key = 'terrain/riverbank_flat';
+        else if (isRoad(gx,gy)) {
+          const mask = (isRoad(gx+1,gy)?1:0) | (isRoad(gx-1,gy)?2:0) | (isRoad(gx,gy+1)?4:0) | (isRoad(gx,gy-1)?8:0);
+          key = 'terrain/road_' + mask;
+        }
+        this.drawSprite(key, pos.x, pos.y, TILE_W + 1.5, { anchorY: 0.5 });
       }
     }
-
-    // Subtle river wave shimmer on water rows
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 14; i++) {
-      const gx = 1 + ((i * 1.45 + this.anim.time * 0.35) % 18);
-      const gy = 0.7 + (i % 3) * 0.65;
-      const wp = gridToWorld(gx, gy);
-      ctx.beginPath();
-      ctx.moveTo(wp.x - 16, wp.y);
-      ctx.quadraticCurveTo(wp.x, wp.y - 4, wp.x + 16, wp.y);
-      ctx.stroke();
+    // Small existing scene details are placed on top of continuous grass, never used as a second terrain grid.
+    for (let gy = 0; gy < this.world.rows; gy++) for (let gx = 0; gx < this.world.cols; gx++) {
+      const t = this.world.tiles[gy][gx];
+      if (t === 'pond' || t === 'rocks_grass') {
+        const p = gridToWorld(gx+.5,gy+.5);
+        this.drawSprite('terrain/'+t,p.x,p.y+15,t==='pond'?110:85,{anchorY:.68});
+      }
     }
-    ctx.restore();
 
     // Locked expansion zone hint badge
     if (!state.unlockedExpansion) {
       const ep = gridToWorld(17, 8.5);
-      this.drawIsoDiamondOutline(15, 5, 5, 8, 'rgba(255, 235, 160, 0.55)', 'rgba(25, 55, 20, 0.14)');
+      // Expansion stays visually integrated with the terrain; only a small contextual marker is shown.
       this.drawSprite('ui/shovel', ep.x, ep.y, 44, { anchorY: 0.5 });
       this.registerHitBox('expansion', 'east_zone', ep.x, ep.y, 180, 120);
     }
 
-    // Layer 2.5: Farm Plots (soil + crop stage sprites)
-    for (const plot of state.plots) {
-      const p = gridToWorld(plot.gx + 0.5, plot.gy + 0.5);
-      const status = this.engine.farming.getPlotStatus(plot, now);
-      // Base tilled soil sprite
-      this.drawSprite('crops/wheat_seeded', p.x, p.y + 6, 98, { anchorY: 0.65 });
-      if (status.sprite) {
-        const readyBob = status.state === 'ready' ? Math.sin(this.anim.time * 5 + plot.gx) * 2.5 : 0;
-        const size = status.stageIndex >= 3 ? 108 : 96;
-        this.drawSprite(status.sprite, p.x, p.y + 6, size, { anchorY: 0.68, bobY: readyBob });
-      }
-      if (this.selectedEntity?.kind === 'plot' && this.selectedEntity?.id === plot.id) {
-        this.drawIsoDiamondOutline(plot.gx, plot.gy, 1, 1, '#ffe45e', 'rgba(255, 228, 94, 0.18)');
-      }
-      this.registerHitBox('plot', plot.id, p.x, p.y - 6, 86, 56);
-    }
-
-    // Collect Layer 4 depth-sorted drawables
+    // Each crop sprite already contains soil: render exactly ONE composite per plot, at a consistent ground footprint.
     const drawList = [];
+    for (const plot of state.plots) {
+      const p = gridToWorld(plot.gx + .5, plot.gy + .5);
+      const status = this.engine.farming.getPlotStatus(plot, now);
+      drawList.push({depth:plot.gx+plot.gy+1.75, draw:()=>{
+        const key = status.sprite || 'crops/plot_empty';
+        const img = this.assets.get(key);
+        const meta = this.assets.manifest[key];
+        if (img) {
+          const soilW = meta?.soilWidth || img.width;
+          const sc = 100 / Math.max(1,soilW);
+          const anchor = meta?.anchor || [img.width/2,img.height];
+          ctx.drawImage(img,p.x-anchor[0]*sc,p.y+27-anchor[1]*sc,img.width*sc,img.height*sc);
+        }
+        if (this.selectedEntity?.kind === 'plot' && this.selectedEntity?.id === plot.id)
+          this.drawIsoDiamondOutline(plot.gx,plot.gy,1,1,'#ffe45e',null);
+        this.registerHitBox('plot',plot.id,p.x,p.y-5,100,64);
+      }});
+    }
 
     // Perimeter & placed decorations
     for (const dec of (state.decorations || [])) {
@@ -205,7 +206,7 @@ export class Renderer {
         depth: dec.gx + dec.gy + 0.5,
         draw: () => {
           const p = gridToWorld(dec.gx + 0.5, dec.gy + 0.5);
-          this.drawShadow(p.x, p.y + 4, size * 0.34, size * 0.14);
+
           this.drawSprite(sprite, p.x, p.y + 8, size, { anchorY: 0.88 });
         }
       });
@@ -219,7 +220,7 @@ export class Renderer {
         draw: () => {
           const p = gridToWorld(b.gx + fw / 2, b.gy + fh / 2);
           const drawW = b.drawW || (fw === 3 ? 255 : fw === 1 ? 128 : 195);
-          this.drawShadow(p.x, p.y + 8, drawW * 0.42, drawW * 0.16);
+
           this.drawSprite(b.sprite, p.x, p.y + 14, drawW, { anchorY: 0.88 });
           this.registerHitBox('building', b.id, p.x, p.y - drawW * 0.25, drawW * 0.8, drawW * 0.75, { buildingType: b.type });
         }
@@ -235,15 +236,14 @@ export class Renderer {
         depth: m.gx + m.gy + 2.0,
         draw: () => {
           const p = gridToWorld(m.gx + fw / 2, m.gy + fh / 2);
-          this.drawShadow(p.x, p.y + 8, 86, 34);
-          const pulse = activeProg.active ? 1 + Math.sin(this.anim.time * 9) * 0.025 : 1;
-          this.drawSprite(def.sprite, p.x, p.y + 12, 195, { anchorY: 0.88, scaleX: pulse, scaleY: 2 - pulse });
+
+          this.drawSprite(def.sprite, p.x, p.y + 12, 195, { anchorY: 0.88 });
           if (activeProg.active && Math.random() < 0.06) {
             this.anim.spawnSmoke(p.x + 12, p.y - 120);
           }
           // Ready output badge
           if (m.readyOutputs.length > 0) {
-            this.drawSprite('ui/crate', p.x + 32, p.y - 115 + Math.sin(this.anim.time * 5) * 4, 42, { anchorY: 0.5 });
+            this.drawSprite(ALL_ITEMS[m.readyOutputs[0].recipeId]?.icon || 'ui/crate', p.x + 32, p.y - 115, 42, { anchorY: 0.5 });
           }
           if (this.selectedEntity?.kind === 'machine' && this.selectedEntity?.id === m.id) {
             this.drawIsoDiamondOutline(m.gx, m.gy, fw, fh, '#ffe45e', 'rgba(255, 228, 94, 0.14)');
@@ -257,11 +257,12 @@ export class Renderer {
     for (const pen of state.pens) {
       const def = ANIMAL_MAP[pen.animalType];
       drawList.push({
-        depth: pen.gx + pen.gy + 1.8,
+        depth: pen.gx + pen.gy + 0.01,
         draw: () => {
           const p = gridToWorld(pen.gx + 1, pen.gy + 1);
-          this.drawShadow(p.x, p.y + 8, 96, 40);
-          this.drawSprite(def.penSprite, p.x, p.y + 18, 220, { anchorY: 0.82 });
+
+          const back = this.assets.get(def.penSprite+'_back') ? def.penSprite+'_back' : def.penSprite;
+          this.drawSprite(back, p.x, p.y + 18, 220, { anchorY: 0.82 });
           this.registerHitBox('pen', pen.id, p.x, p.y - 25, 185, 130);
         }
       });
@@ -273,28 +274,31 @@ export class Renderer {
           depth: agx + agy + 0.35,
           draw: () => {
             const p = gridToWorld(agx, agy);
-            this.drawShadow(p.x, p.y + 4, 24, 10);
-            const size = pen.animalType === 'chicken' ? 68 : 88;
+
+            const size = def.aquatic ? 58 : pen.animalType === 'chicken' ? 60 : 82;
             let drewSheet = false;
             if (pen.animalType === 'chicken') {
-              const sheet = (a.visualSubState === 'walking') ? 'chicken_walk' : 'chicken_actions';
+              const sheet = a.state === 'eating' ? 'chicken_peck' : a.visualSubState === 'walking' ? 'chicken_walk' : a.visualSubState === 'goofy' ? 'chicken_goofy' : 'chicken_idle';
               drewSheet = this.drawSheetFrame(sheet, p.x, p.y + 6, size, { flipX: a.flipX, offsetSec: i * 0.4 });
             } else if (pen.animalType === 'cow' && (a.visualSubState === 'goofy' || a.state === 'eating' || a.state === 'ready')) {
-              drewSheet = this.drawSheetFrame('cow_goofy_actions', p.x, p.y + 8, size + 8, { flipX: a.flipX, offsetSec: i * 0.5 });
+              drewSheet = this.drawSheetFrame('cow_chew', p.x, p.y + 8, size + 8, { flipX: a.flipX, offsetSec: i * 0.5 });
             } else if (pen.animalType === 'pig' && a.visualSubState === 'walking') {
               drewSheet = this.drawSheetFrame('pig_walk', p.x, p.y + 8, size, { flipX: a.flipX, offsetSec: i * 0.3 });
             }
             if (!drewSheet) {
-              const bob = a.visualSubState === 'goofy' ? Math.abs(Math.sin(this.anim.time * 7 + i)) * -8 : Math.sin(this.anim.time * 3 + i) * 2;
-              this.drawSprite(def.sprite, p.x, p.y + 6, size, { flipX: a.flipX, bobY: bob, anchorY: 0.88 });
+              this.drawSprite(def.sprite, p.x, p.y + (def.aquatic ? 8 : 6), size, { flipX: a.flipX, alpha: def.aquatic ? .92 : 1, anchorY: def.aquatic ? .5 : .88 });
             }
             if (a.state === 'ready') {
-              this.drawSprite('ui/basket', p.x, p.y - size * 0.8 + Math.sin(this.anim.time * 6) * 3, 30, { anchorY: 0.5 });
+              this.drawSprite(ALL_ITEMS[def.productId]?.icon || 'ui/basket', p.x, p.y - size * 0.8, 30, { anchorY: 0.5 });
             }
             this.registerHitBox('animal', a.id, p.x, p.y - 22, 62, 56, { penId: pen.id });
           }
         });
       }
+      if (this.assets.get(def.penSprite+'_front')) drawList.push({depth:pen.gx+pen.gy+3.99,draw:()=>{
+        const p=gridToWorld(pen.gx+1,pen.gy+1);
+        this.drawSprite(def.penSprite+'_front',p.x,p.y+18,220,{anchorY:.82});
+      }});
     }
 
     // Beehive + Animated Bees
@@ -304,7 +308,7 @@ export class Renderer {
         depth: h.gx + h.gy + 1.9,
         draw: () => {
           const p = gridToWorld(h.gx + 1, h.gy + 1);
-          this.drawShadow(p.x, p.y + 8, 62, 26);
+
           this.drawSprite('buildings/beehive', p.x, p.y + 12, 140, { anchorY: 0.88 });
           if (h.storedHoney > 0) {
             this.drawSprite('items/honey_and_comb', p.x + 28, p.y - 88 + Math.sin(this.anim.time * 5) * 4, 42, { anchorY: 0.5 });
@@ -338,8 +342,8 @@ export class Renderer {
         depth: pt.gx + pt.gy + 0.3,
         draw: () => {
           const p = gridToWorld(pt.gx, pt.gy);
-          this.drawShadow(p.x, p.y + 4, 20, 8);
-          this.drawSprite(pt.sprite, p.x, p.y + 6, pt.size, { bobY: Math.sin(this.anim.time * 3.5 + i) * 2, anchorY: 0.88 });
+
+          this.drawSprite(pt.sprite, p.x, p.y + 6, pt.size, { anchorY: 0.88 });
         }
       });
     }
@@ -351,23 +355,24 @@ export class Renderer {
         depth: npc.gx + npc.gy + 0.4,
         draw: () => {
           const p = gridToWorld(npc.gx, npc.gy);
-          this.drawShadow(p.x, p.y + 4, 22, 9);
-          const bob = npc.state === 'walking' ? Math.abs(Math.sin(this.anim.time * 8 + i)) * -4 : Math.sin(this.anim.time * 2.5 + i) * 1.5;
-          const wSize = npc.sprite.includes('vendor') ? 105 : 78;
-          this.drawSprite(npc.sprite, p.x, p.y + 8, wSize, { flipX: npc.flipX, bobY: bob, anchorY: 0.9 });
+
+          const key = npc.role==='vendor' ? 'characters/vendor' : npc.sprite;
+          const img = this.assets.get(key);
+          const wSize = img ? 112 * img.width / img.height : 70;
+          this.drawSprite(key, p.x, p.y + 8, wSize, { flipX: npc.flipX, anchorY: 0.96 });
         }
       });
     }
 
     // Delivery Truck (moves smoothly along main dirt road gy=14)
     const truck = state.truck;
-    const truckGx = 9.5 + (truck.progress || 0) * 11.5;
+    const truckGx = 9.5 + Math.max(0, Math.min(1,truck.progress || 0)) * 8.25;
     drawList.push({
       depth: truckGx + 14.4,
       draw: () => {
         const p = gridToWorld(truckGx, 14.45);
-        this.drawShadow(p.x, p.y + 8, 76, 30);
-        const bounce = truck.status !== 'idle' ? Math.sin(this.anim.time * 20) * 2 : 0;
+
+        const bounce = 0; // wheel/driver frame art is not yet available
         this.drawSprite('vehicles/truck', p.x, p.y + 12, 165, {
           flipX: truck.status === 'returning',
           bobY: bounce,
@@ -382,7 +387,7 @@ export class Renderer {
 
     // River Boat (docked at gx=10.5, gy=2.2; sails along river when departing)
     const boat = state.boat;
-    const boatGx = 10.5 + (boat.riverX || 0) * 10.5;
+    const boatGx = 10.5 + Math.max(0,Math.min(1,boat.riverX || 0)) * 7.4;
     drawList.push({
       depth: boatGx + 2.2,
       draw: () => {

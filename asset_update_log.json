@@ -1,0 +1,392 @@
+{
+  "new_or_reprocessed": [
+    "crops/carrot_growing.png",
+    "crops/carrot_ripe.png",
+    "crops/carrot_seeded.png",
+    "crops/carrot_sprout.png",
+    "crops/carrot_young.png",
+    "crops/corn_growing.png",
+    "crops/corn_ripe.png",
+    "crops/corn_seeded.png",
+    "crops/corn_sprout.png",
+    "crops/corn_young.png",
+    "crops/wheat_growing.png",
+    "crops/wheat_ripe.png",
+    "crops/wheat_seeded.png",
+    "crops/wheat_sprout.png",
+    "crops/wheat_young.png",
+    "crops/plot_empty.png",
+    "crops/soybean_sprout.png",
+    "crops/soybean_young.png",
+    "crops/soybean_growing.png",
+    "crops/soybean_ripe.png",
+    "crops/sugarcane_sprout.png",
+    "crops/sugarcane_young.png",
+    "crops/sugarcane_growing.png",
+    "crops/sugarcane_ripe.png",
+    "items/bread.png",
+    "items/cream.png",
+    "items/butter.png",
+    "items/cheese.png",
+    "items/white_sugar.png",
+    "items/brown_sugar.png",
+    "items/bacon.png",
+    "items/wool.png",
+    "crops/soybean_seeded.png",
+    "crops/sugarcane_seeded.png",
+    "crops/cucumber_expansion_ripe.png",
+    "crops/soybean_expansion_ripe.png",
+    "crops/sugarcane_expansion_ripe.png",
+    "crops/tomato_expansion_ripe.png",
+    "crops/strawberry_expansion_ripe.png",
+    "crops/peanut_expansion_ripe.png",
+    "crops/cabbage_expansion_ripe.png",
+    "crops/potato_expansion_ripe.png",
+    "crops/pumpkin_expansion_ripe.png",
+    "crops/chili_expansion_ripe.png",
+    "aquaculture/feeding_raft.png",
+    "aquaculture/shrimp.png",
+    "aquaculture/catfish.png",
+    "aquaculture/tilapia.png",
+    "aquaculture/crab.png",
+    "aquaculture/fish_pond.png",
+    "aquaculture/lotus_decor.png",
+    "machines/grain_mill.png",
+    "machines/seed_planter.png",
+    "machines/aquaculture_filter.png",
+    "machines/water_pump.png",
+    "machines/plow.png",
+    "machines/feed_mixer.png",
+    "machines/tractor.png",
+    "machines/honey_extractor.png",
+    "machines/forklift.png",
+    "machines/combine_harvester.png",
+    "terrain/grass_flat.png",
+    "terrain/grass_flat_1.png",
+    "terrain/grass_flat_2.png",
+    "terrain/grass_flat_3.png",
+    "terrain/water_pure_0.png",
+    "terrain/water_pure_1.png",
+    "terrain/water_pure_2.png",
+    "terrain/water_pure_3.png",
+    "terrain/water_pure_4.png",
+    "terrain/water_pure_5.png",
+    "terrain/water_pure_6.png",
+    "terrain/water_pure_7.png",
+    "terrain/riverbank_flat.png",
+    "terrain/road_0.png",
+    "terrain/road_1.png",
+    "terrain/road_2.png",
+    "terrain/road_3.png",
+    "terrain/road_4.png",
+    "terrain/road_5.png",
+    "terrain/road_6.png",
+    "terrain/road_7.png",
+    "terrain/road_8.png",
+    "terrain/road_9.png",
+    "terrain/road_10.png",
+    "terrain/road_11.png",
+    "terrain/road_12.png",
+    "terrain/road_13.png",
+    "terrain/road_14.png",
+    "terrain/road_15.png",
+    "buildings/chicken_pen_front.png",
+    "buildings/cow_pen_front.png"
+  ],
+  "crop_metrics": {
+    "crops/cabbage_expansion_ripe": {
+      "anchor": [
+        159.0,
+        322
+      ],
+      "soilWidth": 277,
+      "containsSoil": true
+    },
+    "crops/carrot_growing": {
+      "anchor": [
+        42.0,
+        67
+      ],
+      "soilWidth": 63,
+      "containsSoil": true
+    },
+    "crops/carrot_ripe": {
+      "anchor": [
+        50.5,
+        73
+      ],
+      "soilWidth": 70,
+      "containsSoil": true
+    },
+    "crops/carrot_seeded": {
+      "anchor": [
+        42.71,
+        48
+      ],
+      "soilWidth": 60,
+      "containsSoil": true
+    },
+    "crops/carrot_sprout": {
+      "anchor": [
+        34.5,
+        53
+      ],
+      "soilWidth": 62,
+      "containsSoil": true
+    },
+    "crops/carrot_young": {
+      "anchor": [
+        33.49,
+        57
+      ],
+      "soilWidth": 58,
+      "containsSoil": true
+    },
+    "crops/chili_expansion_ripe": {
+      "anchor": [
+        159.0,
+        371
+      ],
+      "soilWidth": 269,
+      "containsSoil": true
+    },
+    "crops/corn_growing": {
+      "anchor": [
+        40.5,
+        84
+      ],
+      "soilWidth": 56,
+      "containsSoil": true
+    },
+    "crops/corn_ripe": {
+      "anchor": [
+        50.0,
+        84
+      ],
+      "soilWidth": 61,
+      "containsSoil": true
+    },
+    "crops/corn_seeded": {
+      "anchor": [
+        43.84,
+        51
+      ],
+      "soilWidth": 64,
+      "containsSoil": true
+    },
+    "crops/corn_sprout": {
+      "anchor": [
+        34.63,
+        68
+      ],
+      "soilWidth": 61,
+      "containsSoil": true
+    },
+    "crops/corn_young": {
+      "anchor": [
+        35.5,
+        73
+      ],
+      "soilWidth": 58,
+      "containsSoil": true
+    },
+    "crops/cucumber_expansion_ripe": {
+      "anchor": [
+        164.0,
+        378
+      ],
+      "soilWidth": 273,
+      "containsSoil": true
+    },
+    "crops/peanut_expansion_ripe": {
+      "anchor": [
+        158.0,
+        358
+      ],
+      "soilWidth": 273,
+      "containsSoil": true
+    },
+    "crops/plot_empty": {
+      "anchor": [
+        175.0,
+        214
+      ],
+      "soilWidth": 231,
+      "containsSoil": true
+    },
+    "crops/potato_expansion_ripe": {
+      "anchor": [
+        161.0,
+        365
+      ],
+      "soilWidth": 273,
+      "containsSoil": true
+    },
+    "crops/pumpkin_expansion_ripe": {
+      "anchor": [
+        164.5,
+        353
+      ],
+      "soilWidth": 278,
+      "containsSoil": true
+    },
+    "crops/soybean_expansion_ripe": {
+      "anchor": [
+        150.0,
+        359
+      ],
+      "soilWidth": 273,
+      "containsSoil": true
+    },
+    "crops/soybean_growing": {
+      "anchor": [
+        130.0,
+        255
+      ],
+      "soilWidth": 235,
+      "containsSoil": true
+    },
+    "crops/soybean_ripe": {
+      "anchor": [
+        148.5,
+        285
+      ],
+      "soilWidth": 236,
+      "containsSoil": true
+    },
+    "crops/soybean_seeded": {
+      "anchor": [
+        45.0,
+        55
+      ],
+      "soilWidth": 69,
+      "containsSoil": true
+    },
+    "crops/soybean_sprout": {
+      "anchor": [
+        130.0,
+        155
+      ],
+      "soilWidth": 231,
+      "containsSoil": true
+    },
+    "crops/soybean_young": {
+      "anchor": [
+        129.5,
+        216
+      ],
+      "soilWidth": 236,
+      "containsSoil": true
+    },
+    "crops/strawberry_expansion_ripe": {
+      "anchor": [
+        159.0,
+        362
+      ],
+      "soilWidth": 273,
+      "containsSoil": true
+    },
+    "crops/sugarcane_expansion_ripe": {
+      "anchor": [
+        160.5,
+        375
+      ],
+      "soilWidth": 268,
+      "containsSoil": true
+    },
+    "crops/sugarcane_growing": {
+      "anchor": [
+        130.0,
+        285
+      ],
+      "soilWidth": 233,
+      "containsSoil": true
+    },
+    "crops/sugarcane_ripe": {
+      "anchor": [
+        150.28,
+        301
+      ],
+      "soilWidth": 232,
+      "containsSoil": true
+    },
+    "crops/sugarcane_seeded": {
+      "anchor": [
+        45.0,
+        55
+      ],
+      "soilWidth": 69,
+      "containsSoil": true
+    },
+    "crops/sugarcane_sprout": {
+      "anchor": [
+        129.5,
+        184
+      ],
+      "soilWidth": 238,
+      "containsSoil": true
+    },
+    "crops/sugarcane_young": {
+      "anchor": [
+        130.0,
+        234
+      ],
+      "soilWidth": 233,
+      "containsSoil": true
+    },
+    "crops/tomato_expansion_ripe": {
+      "anchor": [
+        152.0,
+        377
+      ],
+      "soilWidth": 267,
+      "containsSoil": true
+    },
+    "crops/wheat_growing": {
+      "anchor": [
+        41.5,
+        91
+      ],
+      "soilWidth": 64,
+      "containsSoil": true
+    },
+    "crops/wheat_ripe": {
+      "anchor": [
+        49.0,
+        93
+      ],
+      "soilWidth": 73,
+      "containsSoil": true
+    },
+    "crops/wheat_seeded": {
+      "anchor": [
+        45.0,
+        55
+      ],
+      "soilWidth": 69,
+      "containsSoil": true
+    },
+    "crops/wheat_sprout": {
+      "anchor": [
+        36.79,
+        65
+      ],
+      "soilWidth": 65,
+      "containsSoil": true
+    },
+    "crops/wheat_young": {
+      "anchor": [
+        36.0,
+        76
+      ],
+      "soilWidth": 63,
+      "containsSoil": true
+    }
+  },
+  "notes": [
+    "Generated art: dedicated soybean/sugarcane growth stages and 8 item icons.",
+    "Terrain tiles use sampled approved asset textures, flat 2:1 geometry.",
+    "Front fence overlay is a cropped mask, not a fully redrawn pen.",
+    "Pack 02 mature-only crops and equipment are bundled for later activation."
+  ]
+}

@@ -27,7 +27,7 @@ export class BoatSystem {
   }
 
   spawnNewBoatOrder() {
-    const unlocked = getUnlockedItems(this.state.level).filter(i => i.category !== 'feed');
+    const unlocked = getUnlockedItems(this.state.level, this.state).filter(i => i.category !== 'feed');
     const pool = unlocked.length ? unlocked : [ALL_ITEMS.wheat, ALL_ITEMS.corn];
     const crates = [];
     for (let i = 0; i < 3; i++) {

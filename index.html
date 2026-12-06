@@ -3,108 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Farmers — Foundation 1.0</title>
+  <title>Farmers — Nông Trại 2.5D</title>
   <meta name="theme-color" content="#4f9d26" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Farmers" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/ui/icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/ui/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./css/main.css?v=1.0.0" />
+  <link rel="stylesheet" href="./css/main.css?v=2.0.0" />
 </head>
 <body>
   <div id="loading-splash">
-    <img src="./assets/ui/icons/icon-192.png" alt="Farmers" />
+    <img src="./assets/buildings/farmhouse.png" alt="Farmers" class="splash-logo" />
     <h1>Farmers</h1>
     <div class="splash-bar"><div id="splash-fill"></div></div>
   </div>
 
-  <div id="portrait-overlay" role="dialog" aria-modal="true">
-    <div class="portrait-card">
-      <h2>Hãy xoay ngang điện thoại</h2>
-      <p>Farmers được thiết kế chuẩn màn hình ngang (Landscape) để hiển thị trọn vẹn nông trại 2.5D.</p>
-      <button type="button" class="portrait-btn" id="btn-lock-landscape">Bật toàn màn hình ngang</button>
-    </div>
-  </div>
-
   <canvas id="farm-canvas"></canvas>
 
-  <!-- Góc trên trái: Ngôi sao Cấp độ + XP + Cài đặt -->
-  <div id="hud-tl">
-    <div class="star-wrap" title="Cấp độ">
-      <img src="./assets/ui/icon_star.webp" alt="Cấp độ" />
-      <span id="hud-level-num">1</span>
+  <!-- Minimal Persistent HUD (Section 15) -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <div class="level-badge">
+        <img src="./assets/ui/xp.png" alt="Cấp độ" class="hud-ico" />
+        <span id="hud-level">1</span>
+      </div>
+      <div class="xp-box">
+        <div class="xp-bar"><div id="hud-xp-fill"></div></div>
+        <span id="hud-xp-text">0/30</span>
+      </div>
     </div>
-    <div class="xp-bar"><div id="hud-xp-fill"></div></div>
-    <button class="hud-circle" id="btn-settings" title="Cài đặt">
-      <img src="./assets/ui/icon_settings.webp" alt="Cài đặt" />
-    </button>
-  </div>
 
-  <!-- Góc trên phải: Xu + Kim cương + Silo & Nhà kho -->
-  <div id="hud-tr">
-    <div class="res-row" title="Xu vàng">
-      <span id="hud-coins">260</span>
-      <img class="res-ico" src="./assets/ui/btn_green_coin.webp" alt="Xu" />
-    </div>
-    <div class="res-row sm" title="Kim cương">
-      <span id="hud-diamonds">15</span>
-      <img class="res-ico" src="./assets/ui/icon_diamond.webp" alt="Kim cương" />
-    </div>
-    <div class="res-pills">
-      <button class="store-pill" id="btn-silo" title="Silo Nông Sản">
-        <img src="./assets/buildings/silo.webp" alt="Silo" /><span id="hud-silo">0/50</span>
-      </button>
-      <button class="store-pill" id="btn-barn" title="Nhà Kho">
-        <img src="./assets/buildings/barn.webp" alt="Nhà kho" /><span id="hud-barn">0/50</span>
+    <div class="hud-right">
+      <div class="res-pill">
+        <img src="./assets/ui/coin.png" alt="Xu" class="hud-ico" />
+        <span id="hud-coins">280</span>
+      </div>
+      <div class="res-pill">
+        <img src="./assets/ui/diamond.png" alt="Kim cương" class="hud-ico" />
+        <span id="hud-diamonds">15</span>
+      </div>
+      <button id="btn-settings" class="ico-btn" title="Cài đặt">
+        <img src="./assets/ui/settings.png" alt="Cài đặt" />
       </button>
     </div>
+  </header>
+
+  <!-- Active swipe/placement tool banner -->
+  <div id="tool-banner">
+    <span id="tool-banner-text">Chế độ tương tác</span>
+    <button id="btn-cancel-tool" class="btn-sm danger">Xong</button>
   </div>
 
-  <!-- Góc dưới trái: Cửa hàng xây dựng trượt -->
-  <div id="hud-bl">
-    <button class="hud-circle lg" id="btn-shop-drawer" title="Cửa hàng xây dựng">
-      <img src="./assets/ui/icon_shop.webp" alt="Cửa hàng" />
+  <!-- Contextual tray (appears ONLY when tapping plot/pen/beehive) -->
+  <div id="context-tray"></div>
+
+  <!-- Compact bottom action dock using Farmers Asset Pack UI icons -->
+  <nav class="hud-dock">
+    <button id="btn-build" class="dock-btn" title="Xây dựng">
+      <img src="./assets/ui/hammer.png" alt="Xây dựng" />
+      <span>Xây dựng</span>
     </button>
-  </div>
-
-  <!-- Khay Cửa hàng trượt từ cạnh trái -->
-  <aside id="shop-drawer">
-    <div class="drawer-main">
-      <div class="drawer-head"><span id="drawer-title">Ô Đất Trồng</span><button id="btn-close-drawer" type="button">X</button></div>
-      <div id="drawer-list"></div>
-    </div>
-    <div class="drawer-tabs">
-      <button class="drawer-tab active" data-dtab="plots" title="Ô đất"><img src="./assets/terrain/soil_tilled.webp" alt="Đất" /></button>
-      <button class="drawer-tab" data-dtab="animals" title="Chuồng vật nuôi"><img src="./assets/animals/chicken.webp" alt="Vật nuôi" /></button>
-      <button class="drawer-tab" data-dtab="machines" title="Công trình sản xuất"><img src="./assets/buildings/bakery.webp" alt="Nhà máy" /></button>
-    </div>
-  </aside>
-
-  <!-- Góc dưới phải: Đơn hàng xe tải & Quầy bán nông sản -->
-  <div id="hud-br">
-    <button class="hud-circle" id="btn-orders" title="Bảng Đơn Hàng Xe Tải">
-      <img src="./assets/vehicles/delivery_truck.webp" alt="Đơn hàng" />
+    <button id="btn-storage" class="dock-btn" title="Kho & Silo">
+      <img src="./assets/ui/crate.png" alt="Kho" />
+      <span>Kho</span>
     </button>
-    <button class="hud-circle lg" id="btn-stall" title="Quầy Bán Nông Sản">
-      <img src="./assets/buildings/roadside_stall.webp" alt="Quầy bán" />
+    <button id="btn-orders" class="dock-btn" title="Đơn xe tải">
+      <span id="badge-orders" class="notif-dot"></span>
+      <img src="./assets/ui/notebook.png" alt="Đơn hàng" />
+      <span>Đơn hàng</span>
     </button>
-  </div>
+    <button id="btn-boat" class="dock-btn" title="Bến thuyền">
+      <span id="badge-boat" class="notif-dot"></span>
+      <img src="./assets/vehicles/boat.png" alt="Thuyền" />
+      <span>Thuyền</span>
+    </button>
+    <button id="btn-shop" class="dock-btn" title="Quầy ven đường">
+      <img src="./assets/ui/shop.png" alt="Cửa hàng" />
+      <span>Cửa hàng</span>
+    </button>
+  </nav>
 
-  <!-- Popup công cụ ngữ cảnh trực tiếp trên bản đồ -->
-  <div id="ctx-popover"></div>
-
-  <!-- Hộp thoại chức năng -->
+  <!-- Modal -->
   <div id="modal-backdrop">
-    <div id="modal-card">
-      <div class="modal-head"><div id="modal-title">Thông tin</div><button id="modal-close" type="button">X</button></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Farmers</h2>
+        <button id="modal-close" class="close-btn"><img src="./assets/ui/cancel.png" alt="Đóng" /></button>
+      </div>
       <div id="modal-body"></div>
     </div>
   </div>
 
-  <div id="toast-stack" aria-live="polite"></div>
+  <div id="toast-box"></div>
 
-  <script type="module" src="./js/main.js?v=1.0.0"></script>
+  <script type="module" src="./js/main.js?v=2.1.0"></script>
 </body>
 </html>

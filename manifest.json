@@ -1,17 +1,12 @@
 {
-  "id": "./",
-  "name": "Farmers — Foundation 1.0",
+  "name": "Farmers — Nông Trại 2.5D",
   "short_name": "Farmers",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#6cc029",
+  "background_color": "#4c8e2f",
   "theme_color": "#4f9d26",
-  "lang": "vi",
   "icons": [
-    { "src": "./assets/ui/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./assets/ui/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./assets/ui/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "./assets/buildings/farmhouse.png", "sizes": "244x248", "type": "image/png" }
   ]
 }

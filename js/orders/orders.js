@@ -21,7 +21,7 @@ export class OrdersSystem {
   }
 
   generateOrder() {
-    const unlocked = getUnlockedItems(this.state.level).filter(i => i.category !== 'feed');
+    const unlocked = getUnlockedItems(this.state.level, this.state).filter(i => i.category !== 'feed');
     const pool = unlocked.length ? unlocked : [ALL_ITEMS.wheat, ALL_ITEMS.corn];
     const reqCount = Math.min(pool.length, Math.random() < 0.55 ? 2 : 1);
     const picked = [];
