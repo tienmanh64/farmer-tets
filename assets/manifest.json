@@ -1,0 +1,1392 @@
+{
+  "buildings/farmhouse": {
+    "file": "buildings/farmhouse.png",
+    "size": [
+      244,
+      248
+    ],
+    "anchor": [
+      122,
+      247
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      3,
+      3
+    ],
+    "type": "static"
+  },
+  "buildings/barn": {
+    "file": "buildings/barn.png",
+    "size": [
+      243,
+      224
+    ],
+    "anchor": [
+      122,
+      223
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      2,
+      2
+    ],
+    "type": "static"
+  },
+  "buildings/silo": {
+    "file": "buildings/silo.png",
+    "size": [
+      130,
+      250
+    ],
+    "anchor": [
+      65,
+      249
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "machines/bakery": {
+    "file": "machines/bakery.png",
+    "size": [
+      212,
+      241
+    ],
+    "anchor": [
+      106,
+      240
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      2,
+      2
+    ],
+    "type": "static"
+  },
+  "machines/feed_mill": {
+    "file": "machines/feed_mill.png",
+    "size": [
+      203,
+      209
+    ],
+    "anchor": [
+      102,
+      208
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      2,
+      2
+    ],
+    "type": "static"
+  },
+  "machines/dairy": {
+    "file": "machines/dairy.png",
+    "size": [
+      194,
+      233
+    ],
+    "anchor": [
+      97,
+      232
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      2,
+      2
+    ],
+    "type": "static"
+  },
+  "machines/sugar_mill": {
+    "file": "machines/sugar_mill.png",
+    "size": [
+      224,
+      223
+    ],
+    "anchor": [
+      112,
+      222
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      2,
+      2
+    ],
+    "type": "static"
+  },
+  "buildings/chicken_pen": {
+    "file": "buildings/chicken_pen.png",
+    "size": [
+      271,
+      207
+    ],
+    "anchor": [
+      136,
+      206
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      3,
+      3
+    ],
+    "type": "static"
+  },
+  "buildings/cow_pen": {
+    "file": "buildings/cow_pen.png",
+    "size": [
+      272,
+      212
+    ],
+    "anchor": [
+      136,
+      211
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      4,
+      4
+    ],
+    "type": "static"
+  },
+  "animals/chicken": {
+    "file": "animals/chicken.png",
+    "size": [
+      111,
+      163
+    ],
+    "anchor": [
+      56,
+      162
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/cow_original": {
+    "file": "animals/cow_original.png",
+    "size": [
+      182,
+      178
+    ],
+    "anchor": [
+      91,
+      177
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/pig": {
+    "file": "animals/pig.png",
+    "size": [
+      172,
+      150
+    ],
+    "anchor": [
+      86,
+      149
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/sheep": {
+    "file": "animals/sheep.png",
+    "size": [
+      143,
+      161
+    ],
+    "anchor": [
+      72,
+      160
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/dog": {
+    "file": "animals/dog.png",
+    "size": [
+      138,
+      159
+    ],
+    "anchor": [
+      69,
+      158
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/cat": {
+    "file": "animals/cat.png",
+    "size": [
+      138,
+      161
+    ],
+    "anchor": [
+      69,
+      160
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/farmer_male": {
+    "file": "characters/farmer_male.png",
+    "size": [
+      138,
+      250
+    ],
+    "anchor": [
+      69,
+      249
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/farmer_female": {
+    "file": "characters/farmer_female.png",
+    "size": [
+      107,
+      242
+    ],
+    "anchor": [
+      54,
+      241
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "vehicles/truck": {
+    "file": "vehicles/truck.png",
+    "size": [
+      230,
+      169
+    ],
+    "anchor": [
+      115,
+      168
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      2,
+      1
+    ],
+    "type": "static"
+  },
+  "vehicles/boat": {
+    "file": "vehicles/boat.png",
+    "size": [
+      244,
+      170
+    ],
+    "anchor": [
+      122,
+      169
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      3,
+      2
+    ],
+    "type": "static"
+  },
+  "buildings/market": {
+    "file": "buildings/market.png",
+    "size": [
+      160,
+      156
+    ],
+    "anchor": [
+      80,
+      155
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "buildings/order_board": {
+    "file": "buildings/order_board.png",
+    "size": [
+      118,
+      147
+    ],
+    "anchor": [
+      59,
+      146
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "buildings/dock": {
+    "file": "buildings/dock.png",
+    "size": [
+      176,
+      122
+    ],
+    "anchor": [
+      88,
+      121
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "decor/tree_leafy": {
+    "file": "decor/tree_leafy.png",
+    "size": [
+      106,
+      144
+    ],
+    "anchor": [
+      53,
+      143
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "decor/tree_apple": {
+    "file": "decor/tree_apple.png",
+    "size": [
+      84,
+      130
+    ],
+    "anchor": [
+      42,
+      129
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "decor/tree_flowering": {
+    "file": "decor/tree_flowering.png",
+    "size": [
+      86,
+      141
+    ],
+    "anchor": [
+      43,
+      140
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "decor/tree_pine": {
+    "file": "decor/tree_pine.png",
+    "size": [
+      82,
+      145
+    ],
+    "anchor": [
+      41,
+      144
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "decor/rocks": {
+    "file": "decor/rocks.png",
+    "size": [
+      60,
+      70
+    ],
+    "anchor": [
+      30,
+      69
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "decor/bush_white": {
+    "file": "decor/bush_white.png",
+    "size": [
+      83,
+      74
+    ],
+    "anchor": [
+      42,
+      73
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "decor/bush_pink": {
+    "file": "decor/bush_pink.png",
+    "size": [
+      100,
+      60
+    ],
+    "anchor": [
+      50,
+      59
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "crops/wheat_seeded": {
+    "file": "crops/wheat_seeded.png",
+    "size": [
+      87,
+      95
+    ],
+    "anchor": [
+      44,
+      94
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/wheat_sprout": {
+    "file": "crops/wheat_sprout.png",
+    "size": [
+      71,
+      64
+    ],
+    "anchor": [
+      36,
+      63
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/wheat_young": {
+    "file": "crops/wheat_young.png",
+    "size": [
+      69,
+      75
+    ],
+    "anchor": [
+      34,
+      74
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/wheat_growing": {
+    "file": "crops/wheat_growing.png",
+    "size": [
+      81,
+      92
+    ],
+    "anchor": [
+      40,
+      91
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/wheat_ripe": {
+    "file": "crops/wheat_ripe.png",
+    "size": [
+      96,
+      94
+    ],
+    "anchor": [
+      48,
+      93
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/corn_seeded": {
+    "file": "crops/corn_seeded.png",
+    "size": [
+      84,
+      49
+    ],
+    "anchor": [
+      42,
+      48
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/corn_sprout": {
+    "file": "crops/corn_sprout.png",
+    "size": [
+      67,
+      66
+    ],
+    "anchor": [
+      34,
+      65
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/corn_young": {
+    "file": "crops/corn_young.png",
+    "size": [
+      71,
+      71
+    ],
+    "anchor": [
+      36,
+      70
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/corn_growing": {
+    "file": "crops/corn_growing.png",
+    "size": [
+      81,
+      82
+    ],
+    "anchor": [
+      40,
+      81
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/corn_ripe": {
+    "file": "crops/corn_ripe.png",
+    "size": [
+      97,
+      82
+    ],
+    "anchor": [
+      48,
+      81
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/carrot_seeded": {
+    "file": "crops/carrot_seeded.png",
+    "size": [
+      81,
+      47
+    ],
+    "anchor": [
+      40,
+      46
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/carrot_sprout": {
+    "file": "crops/carrot_sprout.png",
+    "size": [
+      66,
+      52
+    ],
+    "anchor": [
+      33,
+      51
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/carrot_young": {
+    "file": "crops/carrot_young.png",
+    "size": [
+      64,
+      56
+    ],
+    "anchor": [
+      32,
+      55
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/carrot_growing": {
+    "file": "crops/carrot_growing.png",
+    "size": [
+      82,
+      68
+    ],
+    "anchor": [
+      41,
+      67
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "crops/carrot_ripe": {
+    "file": "crops/carrot_ripe.png",
+    "size": [
+      97,
+      72
+    ],
+    "anchor": [
+      48,
+      71
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/grass_flowers": {
+    "file": "terrain/grass_flowers.png",
+    "size": [
+      123,
+      85
+    ],
+    "anchor": [
+      62,
+      84
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/grass": {
+    "file": "terrain/grass.png",
+    "size": [
+      127,
+      86
+    ],
+    "anchor": [
+      64,
+      85
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/dirt_path": {
+    "file": "terrain/dirt_path.png",
+    "size": [
+      128,
+      84
+    ],
+    "anchor": [
+      64,
+      83
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/path_cross": {
+    "file": "terrain/path_cross.png",
+    "size": [
+      136,
+      97
+    ],
+    "anchor": [
+      68,
+      96
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/path_corner": {
+    "file": "terrain/path_corner.png",
+    "size": [
+      133,
+      83
+    ],
+    "anchor": [
+      66,
+      82
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/water_edge": {
+    "file": "terrain/water_edge.png",
+    "size": [
+      127,
+      85
+    ],
+    "anchor": [
+      64,
+      84
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/riverbank": {
+    "file": "terrain/riverbank.png",
+    "size": [
+      123,
+      94
+    ],
+    "anchor": [
+      62,
+      93
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/rocks_grass": {
+    "file": "terrain/rocks_grass.png",
+    "size": [
+      119,
+      90
+    ],
+    "anchor": [
+      60,
+      89
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/pond": {
+    "file": "terrain/pond.png",
+    "size": [
+      125,
+      82
+    ],
+    "anchor": [
+      62,
+      81
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "terrain/flower_patch": {
+    "file": "terrain/flower_patch.png",
+    "size": [
+      129,
+      90
+    ],
+    "anchor": [
+      64,
+      89
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": [
+      1,
+      1
+    ],
+    "type": "static"
+  },
+  "ui/coin": {
+    "file": "ui/coin.png",
+    "size": [
+      69,
+      72
+    ],
+    "anchor": [
+      34,
+      71
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/diamond": {
+    "file": "ui/diamond.png",
+    "size": [
+      70,
+      66
+    ],
+    "anchor": [
+      35,
+      65
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/xp": {
+    "file": "ui/xp.png",
+    "size": [
+      68,
+      67
+    ],
+    "anchor": [
+      34,
+      66
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/heart": {
+    "file": "ui/heart.png",
+    "size": [
+      69,
+      64
+    ],
+    "anchor": [
+      34,
+      63
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/settings": {
+    "file": "ui/settings.png",
+    "size": [
+      70,
+      71
+    ],
+    "anchor": [
+      35,
+      70
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/shop": {
+    "file": "ui/shop.png",
+    "size": [
+      79,
+      69
+    ],
+    "anchor": [
+      40,
+      68
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/crate": {
+    "file": "ui/crate.png",
+    "size": [
+      71,
+      71
+    ],
+    "anchor": [
+      36,
+      70
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/grain": {
+    "file": "ui/grain.png",
+    "size": [
+      70,
+      76
+    ],
+    "anchor": [
+      35,
+      75
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/hammer": {
+    "file": "ui/hammer.png",
+    "size": [
+      73,
+      73
+    ],
+    "anchor": [
+      36,
+      72
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/shovel": {
+    "file": "ui/shovel.png",
+    "size": [
+      73,
+      71
+    ],
+    "anchor": [
+      36,
+      70
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/watering_can": {
+    "file": "ui/watering_can.png",
+    "size": [
+      77,
+      72
+    ],
+    "anchor": [
+      38,
+      71
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/basket": {
+    "file": "ui/basket.png",
+    "size": [
+      68,
+      74
+    ],
+    "anchor": [
+      34,
+      73
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/gift": {
+    "file": "ui/gift.png",
+    "size": [
+      72,
+      75
+    ],
+    "anchor": [
+      36,
+      74
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/confirm": {
+    "file": "ui/confirm.png",
+    "size": [
+      72,
+      70
+    ],
+    "anchor": [
+      36,
+      69
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/cancel": {
+    "file": "ui/cancel.png",
+    "size": [
+      69,
+      69
+    ],
+    "anchor": [
+      34,
+      68
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/add": {
+    "file": "ui/add.png",
+    "size": [
+      67,
+      70
+    ],
+    "anchor": [
+      34,
+      69
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/move": {
+    "file": "ui/move.png",
+    "size": [
+      70,
+      72
+    ],
+    "anchor": [
+      35,
+      71
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "ui/notebook": {
+    "file": "ui/notebook.png",
+    "size": [
+      78,
+      77
+    ],
+    "anchor": [
+      39,
+      76
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/bee": {
+    "file": "animals/bee.png",
+    "size": [
+      271,
+      266
+    ],
+    "anchor": [
+      136,
+      265
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/bee_pollen": {
+    "file": "animals/bee_pollen.png",
+    "size": [
+      242,
+      305
+    ],
+    "anchor": [
+      121,
+      304
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "buildings/beehive": {
+    "file": "buildings/beehive.png",
+    "size": [
+      308,
+      314
+    ],
+    "anchor": [
+      154,
+      313
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "items/honey_and_comb": {
+    "file": "items/honey_and_comb.png",
+    "size": [
+      314,
+      288
+    ],
+    "anchor": [
+      157,
+      287
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/beekeeper": {
+    "file": "characters/beekeeper.png",
+    "size": [
+      270,
+      340
+    ],
+    "anchor": [
+      135,
+      339
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/vendor_with_stall": {
+    "file": "characters/vendor_with_stall.png",
+    "size": [
+      309,
+      327
+    ],
+    "anchor": [
+      154,
+      326
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/delivery_worker": {
+    "file": "characters/delivery_worker.png",
+    "size": [
+      232,
+      329
+    ],
+    "anchor": [
+      116,
+      328
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/captain": {
+    "file": "characters/captain.png",
+    "size": [
+      256,
+      339
+    ],
+    "anchor": [
+      128,
+      338
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/gardener": {
+    "file": "characters/gardener.png",
+    "size": [
+      313,
+      329
+    ],
+    "anchor": [
+      156,
+      328
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/customer": {
+    "file": "characters/customer.png",
+    "size": [
+      258,
+      330
+    ],
+    "anchor": [
+      129,
+      329
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "characters/worker_wheelbarrow": {
+    "file": "characters/worker_wheelbarrow.png",
+    "size": [
+      308,
+      339
+    ],
+    "anchor": [
+      154,
+      338
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animals/duck": {
+    "file": "animals/duck.png",
+    "size": [
+      265,
+      337
+    ],
+    "anchor": [
+      132,
+      336
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  },
+  "animations/chicken_walk": {
+    "type": "animation",
+    "file": "animations/chicken_walk/sheet.png",
+    "frame_size": [
+      443,
+      443
+    ],
+    "columns": 4,
+    "rows": 2,
+    "frame_count": 8,
+    "durations_ms": [
+      110,
+      110,
+      110,
+      110,
+      110,
+      110,
+      110,
+      110
+    ],
+    "anchor_status": "not calibrated",
+    "note": "AI-generated draft; mixed actions are not a validated loop."
+  },
+  "animations/chicken_actions": {
+    "type": "animation",
+    "file": "animations/chicken_actions/sheet.png",
+    "frame_size": [
+      443,
+      443
+    ],
+    "columns": 4,
+    "rows": 2,
+    "frame_count": 8,
+    "durations_ms": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "anchor_status": "not calibrated",
+    "note": "AI-generated draft; mixed actions are not a validated loop."
+  },
+  "animations/pig_walk": {
+    "type": "animation",
+    "file": "animations/pig_walk/sheet.png",
+    "frame_size": [
+      443,
+      443
+    ],
+    "columns": 4,
+    "rows": 2,
+    "frame_count": 8,
+    "durations_ms": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "anchor_status": "not calibrated",
+    "note": "AI-generated draft; mixed actions are not a validated loop."
+  },
+  "animations/cow_goofy_actions": {
+    "type": "animation",
+    "file": "animations/cow_goofy_actions/sheet.png",
+    "frame_size": [
+      443,
+      443
+    ],
+    "columns": 4,
+    "rows": 2,
+    "frame_count": 8,
+    "durations_ms": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "anchor_status": "not calibrated",
+    "note": "AI-generated draft; mixed actions are not a validated loop."
+  },
+  "animals/cow": {
+    "file": "animals/cow.png",
+    "size": [
+      394,
+      354
+    ],
+    "anchor": [
+      197,
+      353
+    ],
+    "anchor_status": "estimated; calibrate in engine",
+    "footprint_tiles": null,
+    "type": "static"
+  }
+}

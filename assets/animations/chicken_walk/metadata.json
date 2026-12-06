@@ -1,0 +1,23 @@
+{
+  "type": "animation",
+  "file": "animations/chicken_walk/sheet.png",
+  "frame_size": [
+    443,
+    443
+  ],
+  "columns": 4,
+  "rows": 2,
+  "frame_count": 8,
+  "durations_ms": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+  ],
+  "anchor_status": "not calibrated",
+  "note": "AI-generated draft; mixed actions are not a validated loop."
+}
