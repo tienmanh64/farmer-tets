@@ -37,6 +37,7 @@ export class InputManager {
   }
 
   onDown(e) {
+    if (this.cb.isBubbleDragActive?.()) return;
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pointers.size === 2) {
       this.hadPinch = true;

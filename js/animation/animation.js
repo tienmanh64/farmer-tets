@@ -1,7 +1,5 @@
 /**
- * Animation Manager — Real Sprite Sheet Playback + Subtle Procedural Motion & FX
- * Plays 8-frame sprite sheets from Farmers Asset Pack (chicken_walk, chicken_actions,
- * cow_goofy_actions, pig_walk) plus water ripples, bee wing flutter, chimney smoke, and floating FX.
+ * Farmers 3.0 — Animation & Feedback FX Manager
  */
 import { ANIMATION_SHEETS } from '../config/assets-config.js';
 
@@ -10,6 +8,7 @@ export class AnimationManager {
     this.time = 0;
     this.floaters = [];
     this.smoke = [];
+    this.flyers = []; // Screen-space flying item icons arcing to HUD
   }
 
   update(dt) {
@@ -17,7 +16,7 @@ export class AnimationManager {
     for (let i = this.floaters.length - 1; i >= 0; i--) {
       const f = this.floaters[i];
       f.age += dt;
-      f.wy -= dt * 36;
+      f.wy -= dt * 38;
       if (f.age >= f.life) this.floaters.splice(i, 1);
     }
     for (let i = this.smoke.length - 1; i >= 0; i--) {
@@ -27,10 +26,19 @@ export class AnimationManager {
       s.wx += Math.sin(this.time * 2 + s.seed) * dt * 8;
       if (s.age >= s.life) this.smoke.splice(i, 1);
     }
+    for (let i = this.flyers.length - 1; i >= 0; i--) {
+      const fl = this.flyers[i];
+      fl.age += dt;
+      if (fl.age >= fl.life) this.flyers.splice(i, 1);
+    }
   }
 
-  spawnFloater(wx, wy, text, icon = null, color = '#fff7d6') {
-    this.floaters.push({ wx, wy, text, icon, color, age: 0, life: 1.35 });
+  spawnFloater(wx, wy, text, color = '#fff7d6') {
+    this.floaters.push({ wx, wy, text, color, age: 0, life: 1.35 });
+  }
+
+  spawnFlyingItem(sx, sy, targetX, targetY, spriteKey) {
+    this.flyers.push({ sx, sy, tx: targetX, ty: targetY, spriteKey, age: 0, life: 0.65 });
   }
 
   spawnSmoke(wx, wy) {

@@ -1,10 +1,14 @@
 /**
- * 8-Layer Isometric 2:1 Renderer (100% Farmers Asset Pack PNGs & Sprite Sheets)
- * Zero primitive placeholder geometry; all buildings, crops, animals, NPCs, vehicles,
- * terrain tiles, and icons come directly from Farmers_Asset_Pack.zip.
+ * Farmers 3.0 — Continuous Isometric 2.5D World Renderer
+ * - Frustum-culled 44x44 continuous meadow with natural hills & perimeter forest (zero void/gradient)
+ * - Natural curving river with feathered sandy bank, gentle water flow & harbor cove
+ * - Unified 1H human-height scale table (js/config/scale-table.js)
+ * - Split front/back fences, single-sprite crops, context-aware NPCs, zero fake static hopping
  */
-import { TILE_W, TILE_H, gridToWorld } from '../world/world.js';
+import { TILE_W, TILE_H, MAP_COLS, MAP_ROWS, gridToWorld, worldToGrid, getRiverCenterGy, getRiverHalfWidth } from '../world/world.js';
 import { ANIMAL_MAP, MACHINE_MAP, DECOR_MAP, ALL_ITEMS } from '../config/content.js';
+import { getScaleSpec } from '../config/scale-table.js';
+import { isNpcActiveInWorld } from '../npc/npc.js';
 
 export class Renderer {
   constructor(canvas, engine, world, camera, assets, anim) {
@@ -16,7 +20,7 @@ export class Renderer {
     this.assets = assets;
     this.anim = anim;
     this.hitBoxes = [];
-    this.placementPreview = null; // { kind, id, fw, fh, gx, gy, valid, sprite }
+    this.placementPreview = null;
     this.selectedEntity = null;
   }
 
@@ -33,54 +37,63 @@ export class Renderer {
   drawShadow(wx, wy, rx, ry) {
     const ctx = this.ctx;
     ctx.save();
-    ctx.fillStyle = 'rgba(22, 46, 18, 0.24)';
+    ctx.fillStyle = 'rgba(26, 52, 18, 0.22)';
     ctx.beginPath();
     ctx.ellipse(wx, wy, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  drawSprite(key, wx, wy, drawW, opts = {}) {
+  /**
+   * Draw sprite using unified 1H scale table (height-based, preserving aspect ratio).
+   */
+  drawScaledSprite(key, wx, wy, opts = {}) {
     const img = this.assets.get(key);
     if (!img) return null;
-    const scale = drawW / img.width;
-    const drawH = img.height * scale;
-    const anchorY = opts.anchorY ?? 0.92;
-    const dx = -drawW / 2;
-    const dy = -drawH * anchorY;
-
+    const spec = getScaleSpec(key, opts.scaleMult || 1);
+    const drawH = opts.drawH || spec.drawH;
+    const drawW = (img.width / Math.max(1, img.height)) * drawH;
+    const anchorY = opts.anchorY ?? spec.anchorY;
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(wx, wy);
     if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
     if (opts.flipX) ctx.scale(-1, 1);
     if (opts.bobY) ctx.translate(0, opts.bobY);
-    if (opts.scaleX || opts.scaleY) ctx.scale(opts.scaleX || 1, opts.scaleY || 1);
-    ctx.drawImage(img, dx, dy, drawW, drawH);
+    ctx.drawImage(img, -drawW / 2, -drawH * anchorY, drawW, drawH);
     ctx.restore();
-
-    return { wx, wy: wy - drawH * anchorY * 0.5, w: drawW, h: drawH };
+    return { drawW, drawH };
   }
 
-  drawSheetFrame(sheetKey, wx, wy, drawW, opts = {}) {
+  drawSpriteWidth(key, wx, wy, drawW, opts = {}) {
+    const img = this.assets.get(key);
+    if (!img) return null;
+    const drawH = (img.height / Math.max(1, img.width)) * drawW;
+    const anchorY = opts.anchorY ?? 0.88;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(wx, wy);
+    if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+    if (opts.flipX) ctx.scale(-1, 1);
+    if (opts.bobY) ctx.translate(0, opts.bobY);
+    ctx.drawImage(img, -drawW / 2, -drawH * anchorY, drawW, drawH);
+    ctx.restore();
+    return { drawW, drawH };
+  }
+
+  drawSheetFrameHeight(sheetKey, wx, wy, drawH, opts = {}) {
     const img = this.assets.getSheet(sheetKey);
     const frame = this.anim.getSheetFrame(sheetKey, opts.offsetSec || 0);
     if (!img || !frame) return false;
     const fw = img.width / frame.cols;
     const fh = img.height / frame.rows;
-    const drawH = (fh / fw) * drawW;
+    const drawW = (fw / Math.max(1, fh)) * drawH;
     const anchorY = opts.anchorY ?? 0.88;
-
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(wx, wy);
     if (opts.flipX) ctx.scale(-1, 1);
-    if (opts.bobY) ctx.translate(0, opts.bobY);
-    ctx.drawImage(
-      img,
-      frame.col * fw, frame.row * fh, fw, fh,
-      -drawW / 2, -drawH * anchorY, drawW, drawH
-    );
+    ctx.drawImage(img, frame.col * fw, frame.row * fh, fw, fh, -drawW / 2, -drawH * anchorY, drawW, drawH);
     ctx.restore();
     return true;
   }
@@ -93,12 +106,9 @@ export class Renderer {
   }
 
   hitTest(sx, sy) {
-    // Test top-most (last drawn) first
     for (let i = this.hitBoxes.length - 1; i >= 0; i--) {
       const b = this.hitBoxes[i];
-      if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) {
-        return b;
-      }
+      if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) return b;
     }
     return null;
   }
@@ -121,18 +131,124 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawCurvingRiver(ctx) {
+    // Organic layered curving river channel (replaces flat blue squares!)
+    const upperPts = [];
+    const lowerPts = [];
+    const bankUpper = [];
+    const bankLower = [];
+    for (let gx = -1; gx <= MAP_COLS + 1; gx += 0.5) {
+      const rc = getRiverCenterGy(gx);
+      const rw = getRiverHalfWidth(gx);
+      upperPts.push(gridToWorld(gx, rc - rw));
+      lowerPts.push(gridToWorld(gx, rc + rw));
+      bankUpper.push(gridToWorld(gx, rc - rw - 0.65));
+      bankLower.push(gridToWorld(gx, rc + rw + 0.72));
+    }
+
+    const traceBand = (topPts, botPts) => {
+      ctx.beginPath();
+      ctx.moveTo(topPts[0].x, topPts[0].y);
+      for (let i = 1; i < topPts.length; i++) ctx.lineTo(topPts[i].x, topPts[i].y);
+      for (let i = botPts.length - 1; i >= 0; i--) ctx.lineTo(botPts[i].x, botPts[i].y);
+      ctx.closePath();
+    };
+
+    // 1. Soft grassy-sand outer shoreline transition
+    ctx.save();
+    traceBand(bankUpper, bankLower);
+    ctx.fillStyle = '#c8a66a';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(118, 166, 62, 0.75)';
+    ctx.lineWidth = 14;
+    ctx.stroke();
+
+    // 2. Main water channel clipped to smooth curving spline & filled with water_pure texture
+    traceBand(upperPts, lowerPts);
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#29a8d8';
+    ctx.fill();
+
+    // Tile water_pure_0..7 inside the clipped natural river shape with gentle drift
+    const drift = (this.anim.time * 10) % TILE_W;
+    const wFrame = Math.floor(this.anim.time * 2) % 8;
+    const wImg = this.assets.get(`terrain/water_pure_${wFrame}`) || this.assets.get('terrain/water_pure_0');
+    if (wImg) {
+      ctx.globalAlpha = 0.82;
+      for (let gx = 0; gx < MAP_COLS; gx++) {
+        const rc = Math.round(getRiverCenterGy(gx));
+        for (let gy = Math.max(0, rc - 3); gy <= Math.min(MAP_ROWS - 1, rc + 3); gy++) {
+          const wp = gridToWorld(gx + 0.5, gy + 0.5);
+          ctx.drawImage(wImg, wp.x - TILE_W * 0.56 + drift * 0.12, wp.y - TILE_H * 0.65, TILE_W * 1.12, TILE_H * 1.3);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Gentle animated river current highlights & shoreline foam
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 24; i++) {
+      const gx = ((i * 1.9 + this.anim.time * 0.45) % (MAP_COLS - 2)) + 1;
+      const rc = getRiverCenterGy(gx) + ((i % 3) - 1) * 0.65;
+      const wp = gridToWorld(gx, rc);
+      ctx.beginPath();
+      ctx.moveTo(wp.x - 18, wp.y - 6);
+      ctx.quadraticCurveTo(wp.x, wp.y - 10, wp.x + 18, wp.y - 6);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Soft foam edge along water border
+    traceBand(upperPts, lowerPts);
+    ctx.strokeStyle = 'rgba(225, 248, 255, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawContinuousDirtRoads(ctx) {
+    // Draw smooth continuous country dirt roads (zero stepping-stone gaps!)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const strokeRoad = (pts, width, color) => {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+
+    const mainRoad = [gridToWorld(0, 24.5), gridToWorld(43, 24.5)];
+    const farmLane = [gridToWorld(19.5, 24.5), gridToWorld(19.5, 18.2)];
+    const stallLane = [gridToWorld(15.5, 24.5), gridToWorld(15.5, 26.2)];
+
+    for (const seg of [mainRoad, farmLane, stallLane]) {
+      strokeRoad(seg, 54, 'rgba(130, 158, 56, 0.42)'); // Soft grassy edge blend
+      strokeRoad(seg, 44, '#cfa161');                  // Warm country dirt base
+      strokeRoad(seg, 32, '#dfb679');                  // Sunlit center track
+    }
+
+    // Subtle wheel ruts along main delivery road
+    ctx.setLineDash([14, 18]);
+    strokeRoad([gridToWorld(0, 24.35), gridToWorld(43, 24.35)], 2.5, 'rgba(154, 108, 54, 0.35)');
+    strokeRoad([gridToWorld(0, 24.65), gridToWorld(43, 24.65)], 2.5, 'rgba(154, 108, 54, 0.35)');
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   render() {
     const ctx = this.ctx;
     const state = this.engine.state;
     const now = Date.now();
     this.hitBoxes = [];
 
-    // Layer 0: Warm meadow horizon backdrop
-    const grad = ctx.createLinearGradient(0, 0, 0, this.camera.height);
-    grad.addColorStop(0, '#62b6d9');
-    grad.addColorStop(0.25, '#68b244');
-    grad.addColorStop(1, '#4c8e2f');
-    ctx.fillStyle = grad;
+    // Layer 0: Lush solid meadow base (never blue/green sky void!)
+    ctx.fillStyle = '#6fb538';
     ctx.fillRect(0, 0, this.camera.width, this.camera.height);
 
     ctx.save();
@@ -140,94 +256,133 @@ export class Renderer {
     ctx.scale(this.camera.zoom, this.camera.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
 
-    // Flat textured 2:1 terrain: use a distinct water-only tile and road connectors based on neighboring tiles.
-    const isRoad = (x,y) => ['dirt_path','path_cross','path_corner'].includes(this.world.tiles[y]?.[x]);
-    const waterFrame = Math.floor(this.anim.time * 4) % 8;
-    for (let gy = 0; gy < this.world.rows; gy++) {
-      for (let gx = 0; gx < this.world.cols; gx++) {
+    // Compute visible grid bounds for fast frustum culling
+    const c0 = worldToGrid(...Object.values(this.camera.screenToWorld(0, 0)));
+    const c1 = worldToGrid(...Object.values(this.camera.screenToWorld(this.camera.width, 0)));
+    const c2 = worldToGrid(...Object.values(this.camera.screenToWorld(0, this.camera.height)));
+    const c3 = worldToGrid(...Object.values(this.camera.screenToWorld(this.camera.width, this.camera.height)));
+    const minGx = Math.max(0, Math.floor(Math.min(c0.gx, c1.gx, c2.gx, c3.gx)) - 2);
+    const maxGx = Math.min(MAP_COLS - 1, Math.ceil(Math.max(c0.gx, c1.gx, c2.gx, c3.gx)) + 2);
+    const minGy = Math.max(0, Math.floor(Math.min(c0.gy, c1.gy, c2.gy, c3.gy)) - 2);
+    const maxGy = Math.min(MAP_ROWS - 1, Math.ceil(Math.max(c0.gy, c1.gy, c2.gy, c3.gy)) + 2);
+
+    // Layer 1: Continuous Seamless Grass Meadow Tiles (Frustum-Culled)
+    for (let gy = minGy; gy <= maxGy; gy++) {
+      for (let gx = minGx; gx <= maxGx; gx++) {
         const t = this.world.tiles[gy][gx];
-        const pos = gridToWorld(gx + .5, gy + .5);
-        let key = 'terrain/grass_flat';
-        const variant = (gx * 31 + gy * 17) % 4;
-        if (variant) key += '_' + variant;
-        if (t === 'water_edge') key = 'terrain/water_pure_' + waterFrame;
-        else if (t === 'riverbank') key = 'terrain/riverbank_flat';
-        else if (isRoad(gx,gy)) {
-          const mask = (isRoad(gx+1,gy)?1:0) | (isRoad(gx-1,gy)?2:0) | (isRoad(gx,gy+1)?4:0) | (isRoad(gx,gy-1)?8:0);
-          key = 'terrain/road_' + mask;
+        const pos = gridToWorld(gx + 0.5, gy + 0.5);
+        const v = (gx * 7 + gy * 13) % 4;
+        const gKey = v === 0 ? 'terrain/grass_flat' : `terrain/grass_flat_${v}`;
+        this.drawSpriteWidth(gKey, pos.x, pos.y + 8, TILE_W + 4, { anchorY: 0.55 });
+        if (t === 'pond') {
+          this.drawSpriteWidth('terrain/pond', pos.x, pos.y + 8, TILE_W + 6, { anchorY: 0.55 });
         }
-        this.drawSprite(key, pos.x, pos.y, TILE_W + 1.5, { anchorY: 0.5 });
-      }
-    }
-    // Small existing scene details are placed on top of continuous grass, never used as a second terrain grid.
-    for (let gy = 0; gy < this.world.rows; gy++) for (let gx = 0; gx < this.world.cols; gx++) {
-      const t = this.world.tiles[gy][gx];
-      if (t === 'pond' || t === 'rocks_grass') {
-        const p = gridToWorld(gx+.5,gy+.5);
-        this.drawSprite('terrain/'+t,p.x,p.y+15,t==='pond'?110:85,{anchorY:.68});
       }
     }
 
-    // Locked expansion zone hint badge
+    // Subtle sunlit meadow hill shading patches (breaks up repetitive tile feel naturally!)
+    ctx.save();
+    for (const hill of [
+      { gx: 14, gy: 15, rx: 280, ry: 120, col: 'rgba(255, 248, 170, 0.08)' },
+      { gx: 22, gy: 21, rx: 320, ry: 140, col: 'rgba(255, 248, 170, 0.07)' },
+      { gx: 30, gy: 18, rx: 290, ry: 130, col: 'rgba(38, 92, 24, 0.09)' },
+      { gx: 11, gy: 28, rx: 340, ry: 150, col: 'rgba(38, 92, 24, 0.08)' }
+    ]) {
+      const hp = gridToWorld(hill.gx, hill.gy);
+      ctx.fillStyle = hill.col;
+      ctx.beginPath();
+      ctx.ellipse(hp.x, hp.y, hill.rx, hill.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Layer 1.5: Natural Curving River + Continuous Country Roads
+    this.drawCurvingRiver(ctx);
+    this.drawContinuousDirtRoads(ctx);
+
+    // Player-built custom dirt road tiles
+    for (const r of (state.roads || [])) {
+      const wp = gridToWorld(r.gx + 0.5, r.gy + 0.5);
+      this.drawSpriteWidth('terrain/road_15', wp.x, wp.y + 8, TILE_W + 4, { anchorY: 0.55 });
+    }
+
+    // East locked expansion woodland hint (subtle & natural, not an ugly glowing box)
     if (!state.unlockedExpansion) {
-      const ep = gridToWorld(17, 8.5);
-      // Expansion stays visually integrated with the terrain; only a small contextual marker is shown.
-      this.drawSprite('ui/shovel', ep.x, ep.y, 44, { anchorY: 0.5 });
-      this.registerHitBox('expansion', 'east_zone', ep.x, ep.y, 180, 120);
+      const ep = gridToWorld(30, 18);
+      this.drawIsoDiamondOutline(27, 14, 7, 9, 'rgba(255, 242, 185, 0.45)', 'rgba(28, 66, 20, 0.12)');
+      this.drawSpriteWidth('ui/shovel', ep.x, ep.y, 40, { anchorY: 0.5 });
+      this.registerHitBox('expansion', 'east_zone', ep.x, ep.y, 200, 130);
     }
 
-    // Each crop sprite already contains soil: render exactly ONE composite per plot, at a consistent ground footprint.
+    // Layer 2: Depth-Sorted Entities (Painter's Algorithm)
     const drawList = [];
-    for (const plot of state.plots) {
-      const p = gridToWorld(plot.gx + .5, plot.gy + .5);
-      const status = this.engine.farming.getPlotStatus(plot, now);
-      drawList.push({depth:plot.gx+plot.gy+1.75, draw:()=>{
-        const key = status.sprite || 'crops/plot_empty';
-        const img = this.assets.get(key);
-        const meta = this.assets.manifest[key];
-        if (img) {
-          const soilW = meta?.soilWidth || img.width;
-          const sc = 100 / Math.max(1,soilW);
-          const anchor = meta?.anchor || [img.width/2,img.height];
-          ctx.drawImage(img,p.x-anchor[0]*sc,p.y+27-anchor[1]*sc,img.width*sc,img.height*sc);
-        }
-        if (this.selectedEntity?.kind === 'plot' && this.selectedEntity?.id === plot.id)
-          this.drawIsoDiamondOutline(plot.gx,plot.gy,1,1,'#ffe45e',null);
-        this.registerHitBox('plot',plot.id,p.x,p.y-5,100,64);
-      }});
-    }
 
-    // Perimeter & placed decorations
-    for (const dec of (state.decorations || [])) {
-      const def = DECOR_MAP[dec.type];
-      const sprite = def?.sprite || `decor/${dec.type}`;
-      const size = dec.type.startsWith('tree') ? 148 : dec.type === 'rocks' ? 84 : 88;
+    // Ambient perimeter forest & riverbank rocks/bushes (frustum culled)
+    for (const nat of this.world.ambientNature) {
+      if (nat.gx < minGx - 2 || nat.gx > maxGx + 2 || nat.gy < minGy - 2 || nat.gy > maxGy + 2) continue;
       drawList.push({
-        depth: dec.gx + dec.gy + 0.5,
+        depth: nat.gx + nat.gy + 0.4,
         draw: () => {
-          const p = gridToWorld(dec.gx + 0.5, dec.gy + 0.5);
-
-          this.drawSprite(sprite, p.x, p.y + 8, size, { anchorY: 0.88 });
+          const p = gridToWorld(nat.gx, nat.gy);
+          const isTree = nat.sprite.includes('tree');
+          this.drawShadow(p.x, p.y + 4, isTree ? 48 * nat.scaleMult : 22, isTree ? 20 * nat.scaleMult : 9);
+          this.drawScaledSprite(nat.sprite, p.x, p.y + 6, { scaleMult: nat.scaleMult });
         }
       });
     }
 
-    // Static core buildings (farmhouse, barn, silo, order_board, market, dock)
+    // Farm Plots (single sprite per plot — ZERO extra soil drawn underneath!)
+    for (const plot of state.plots) {
+      const p = gridToWorld(plot.gx + 0.5, plot.gy + 0.5);
+      const status = this.engine.farming.getPlotStatus(plot, now);
+      drawList.push({
+        depth: plot.gx + plot.gy + 1.2,
+        draw: () => {
+          const key = status.sprite || 'crops/plot_empty';
+          const img = this.assets.get(key);
+          const meta = this.assets.manifest[key];
+          if (img) {
+            const soilW = meta?.soilWidth || img.width;
+            const sc = 104 / Math.max(1, soilW);
+            const anchor = meta?.anchor || [img.width / 2, img.height];
+            ctx.drawImage(img, p.x - anchor[0] * sc, p.y + 27 - anchor[1] * sc, img.width * sc, img.height * sc);
+          }
+          if (this.selectedEntity?.kind === 'plot' && this.selectedEntity?.id === plot.id) {
+            this.drawIsoDiamondOutline(plot.gx, plot.gy, 1, 1, '#ffe45e', 'rgba(255, 228, 94, 0.12)');
+          }
+          this.registerHitBox('plot', plot.id, p.x, p.y - 4, 102, 66);
+        }
+      });
+    }
+
+    // Placed decorations
+    for (const dec of (state.decorations || [])) {
+      const def = DECOR_MAP[dec.type];
+      const sprite = def?.sprite || `decor/${dec.type}`;
+      drawList.push({
+        depth: dec.gx + dec.gy + 0.5,
+        draw: () => {
+          const p = gridToWorld(dec.gx + 0.5, dec.gy + 0.5);
+          this.drawShadow(p.x, p.y + 4, sprite.includes('tree') ? 46 : 24, sprite.includes('tree') ? 19 : 10);
+          this.drawScaledSprite(sprite, p.x, p.y + 6);
+        }
+      });
+    }
+
+    // Core Buildings (using unified 1H scale table)
     for (const b of state.buildings) {
       const [fw, fh] = b.footprint || [2, 2];
       drawList.push({
         depth: b.gx + b.gy + (fw + fh) * 0.5,
         draw: () => {
           const p = gridToWorld(b.gx + fw / 2, b.gy + fh / 2);
-          const drawW = b.drawW || (fw === 3 ? 255 : fw === 1 ? 128 : 195);
-
-          this.drawSprite(b.sprite, p.x, p.y + 14, drawW, { anchorY: 0.88 });
-          this.registerHitBox('building', b.id, p.x, p.y - drawW * 0.25, drawW * 0.8, drawW * 0.75, { buildingType: b.type });
+          const sz = this.drawScaledSprite(b.sprite, p.x, p.y + 14) || { drawW: 160, drawH: 160 };
+          this.registerHitBox('building', b.id, p.x, p.y - sz.drawH * 0.35, sz.drawW * 0.78, sz.drawH * 0.75, { buildingType: b.type });
         }
       });
     }
 
-    // Production Machines (bakery, feed_mill, dairy, sugar_mill)
+    // Production Machines (unified 1H scale)
     for (const m of state.machines) {
       const def = MACHINE_MAP[m.type];
       const [fw, fh] = m.footprint || [2, 2];
@@ -236,84 +391,91 @@ export class Renderer {
         depth: m.gx + m.gy + 2.0,
         draw: () => {
           const p = gridToWorld(m.gx + fw / 2, m.gy + fh / 2);
-
-          this.drawSprite(def.sprite, p.x, p.y + 12, 195, { anchorY: 0.88 });
-          if (activeProg.active && Math.random() < 0.06) {
-            this.anim.spawnSmoke(p.x + 12, p.y - 120);
+          this.drawShadow(p.x, p.y + 8, 74, 30);
+          const sz = this.drawScaledSprite(def.sprite, p.x, p.y + 12) || { drawW: 160, drawH: 185 };
+          if (activeProg.active && Math.random() < 0.07) {
+            this.anim.spawnSmoke(p.x + 10, p.y - sz.drawH * 0.78);
           }
-          // Ready output badge
           if (m.readyOutputs.length > 0) {
-            this.drawSprite(ALL_ITEMS[m.readyOutputs[0].recipeId]?.icon || 'ui/crate', p.x + 32, p.y - 115, 42, { anchorY: 0.5 });
+            this.drawSpriteWidth(ALL_ITEMS[m.readyOutputs[0].recipeId]?.icon || 'ui/crate', p.x + 30, p.y - sz.drawH * 0.72, 42, { anchorY: 0.5 });
           }
           if (this.selectedEntity?.kind === 'machine' && this.selectedEntity?.id === m.id) {
             this.drawIsoDiamondOutline(m.gx, m.gy, fw, fh, '#ffe45e', 'rgba(255, 228, 94, 0.14)');
           }
-          this.registerHitBox('machine', m.id, p.x, p.y - 45, 165, 145);
+          this.registerHitBox('machine', m.id, p.x, p.y - sz.drawH * 0.35, sz.drawW * 0.85, sz.drawH * 0.8);
         }
       });
     }
 
-    // Animal Pens + Animated Goofy Animals
+    // Animal Pens + Split Back/Front Fences + Properly Scaled Goofy Animals (0.38H chicken, 0.88H cow, etc.)
     for (const pen of state.pens) {
       const def = ANIMAL_MAP[pen.animalType];
+      const backKey = this.assets.get(`${def.penSprite}_back`) ? `${def.penSprite}_back` : def.penSprite;
+      const frontKey = this.assets.get(`${def.penSprite}_front`) ? `${def.penSprite}_front` : null;
+
       drawList.push({
         depth: pen.gx + pen.gy + 0.01,
         draw: () => {
           const p = gridToWorld(pen.gx + 1, pen.gy + 1);
-
-          const back = this.assets.get(def.penSprite+'_back') ? def.penSprite+'_back' : def.penSprite;
-          this.drawSprite(back, p.x, p.y + 18, 220, { anchorY: 0.82 });
-          this.registerHitBox('pen', pen.id, p.x, p.y - 25, 185, 130);
+          this.drawScaledSprite(backKey, p.x, p.y + 16);
+          this.registerHitBox('pen', pen.id, p.x, p.y - 24, 180, 124);
         }
       });
+
       for (let i = 0; i < pen.animals.length; i++) {
         const a = pen.animals[i];
         const agx = pen.gx + 1 + (a.ox || 0);
         const agy = pen.gy + 1 + (a.oy || 0);
+        const spec = getScaleSpec(def.sprite);
         drawList.push({
           depth: agx + agy + 0.35,
           draw: () => {
             const p = gridToWorld(agx, agy);
-
-            const size = def.aquatic ? 58 : pen.animalType === 'chicken' ? 60 : 82;
+            if (!def.aquatic) this.drawShadow(p.x, p.y + 3, spec.drawH * 0.42, spec.drawH * 0.18);
             let drewSheet = false;
             if (pen.animalType === 'chicken') {
               const sheet = a.state === 'eating' ? 'chicken_peck' : a.visualSubState === 'walking' ? 'chicken_walk' : a.visualSubState === 'goofy' ? 'chicken_goofy' : 'chicken_idle';
-              drewSheet = this.drawSheetFrame(sheet, p.x, p.y + 6, size, { flipX: a.flipX, offsetSec: i * 0.4 });
+              drewSheet = this.drawSheetFrameHeight(sheet, p.x, p.y + 5, spec.drawH * 1.45, { flipX: a.flipX, offsetSec: i * 0.4 });
             } else if (pen.animalType === 'cow' && (a.visualSubState === 'goofy' || a.state === 'eating' || a.state === 'ready')) {
-              drewSheet = this.drawSheetFrame('cow_chew', p.x, p.y + 8, size + 8, { flipX: a.flipX, offsetSec: i * 0.5 });
+              drewSheet = this.drawSheetFrameHeight('cow_chew', p.x, p.y + 6, spec.drawH * 1.15, { flipX: a.flipX, offsetSec: i * 0.5 });
             } else if (pen.animalType === 'pig' && a.visualSubState === 'walking') {
-              drewSheet = this.drawSheetFrame('pig_walk', p.x, p.y + 8, size, { flipX: a.flipX, offsetSec: i * 0.3 });
+              drewSheet = this.drawSheetFrameHeight('pig_walk', p.x, p.y + 6, spec.drawH * 1.25, { flipX: a.flipX, offsetSec: i * 0.3 });
             }
             if (!drewSheet) {
-              this.drawSprite(def.sprite, p.x, p.y + (def.aquatic ? 8 : 6), size, { flipX: a.flipX, alpha: def.aquatic ? .92 : 1, anchorY: def.aquatic ? .5 : .88 });
+              this.drawScaledSprite(def.sprite, p.x, p.y + (def.aquatic ? 8 : 5), { flipX: a.flipX, alpha: def.aquatic ? 0.92 : 1 });
             }
             if (a.state === 'ready') {
-              this.drawSprite(ALL_ITEMS[def.productId]?.icon || 'ui/basket', p.x, p.y - size * 0.8, 30, { anchorY: 0.5 });
+              this.drawSpriteWidth(ALL_ITEMS[def.productId]?.icon || 'ui/basket', p.x, p.y - spec.drawH - 12, 28, { anchorY: 0.5 });
             }
-            this.registerHitBox('animal', a.id, p.x, p.y - 22, 62, 56, { penId: pen.id });
+            this.registerHitBox('animal', a.id, p.x, p.y - spec.drawH * 0.4, 52, 48, { penId: pen.id });
           }
         });
       }
-      if (this.assets.get(def.penSprite+'_front')) drawList.push({depth:pen.gx+pen.gy+3.99,draw:()=>{
-        const p=gridToWorld(pen.gx+1,pen.gy+1);
-        this.drawSprite(def.penSprite+'_front',p.x,p.y+18,220,{anchorY:.82});
-      }});
+
+      if (frontKey) {
+        drawList.push({
+          depth: pen.gx + pen.gy + 3.99,
+          draw: () => {
+            const p = gridToWorld(pen.gx + 1, pen.gy + 1);
+            this.drawScaledSprite(frontKey, p.x, p.y + 16);
+          }
+        });
+      }
     }
 
-    // Beehive + Animated Bees
+    // Beehive & Bees (appears ONLY when built at Lv3+)
     if (state.beehive) {
       const h = state.beehive;
       drawList.push({
         depth: h.gx + h.gy + 1.9,
         draw: () => {
           const p = gridToWorld(h.gx + 1, h.gy + 1);
-
-          this.drawSprite('buildings/beehive', p.x, p.y + 12, 140, { anchorY: 0.88 });
+          this.drawShadow(p.x, p.y + 6, 46, 18);
+          this.drawScaledSprite('buildings/beehive', p.x, p.y + 10);
           if (h.storedHoney > 0) {
-            this.drawSprite('items/honey_and_comb', p.x + 28, p.y - 88 + Math.sin(this.anim.time * 5) * 4, 42, { anchorY: 0.5 });
+            this.drawSpriteWidth('items/honey_and_comb', p.x + 26, p.y - 84, 38, { anchorY: 0.5 });
           }
-          this.registerHitBox('beehive', h.id, p.x, p.y - 36, 128, 118);
+          this.registerHitBox('beehive', h.id, p.x, p.y - 34, 115, 110);
         }
       });
       for (let i = 0; i < (h.bees || []).length; i++) {
@@ -322,86 +484,77 @@ export class Renderer {
           depth: bee.gx + bee.gy + 2.5,
           draw: () => {
             const p = gridToWorld(bee.gx, bee.gy);
-            const bob = Math.sin(this.anim.time * 16 + i * 2) * 5 - 32;
             const spr = bee.carryingPollen ? 'animals/bee_pollen' : 'animals/bee';
-            this.drawSprite(spr, p.x, p.y, 44, { bobY: bob, anchorY: 0.5 });
+            this.drawScaledSprite(spr, p.x, p.y - 28 + Math.sin(this.anim.time * 14 + i * 2) * 4);
           }
         });
       }
     }
 
-    // Friendly Farm Pets (dog, cat, duck near pond)
-    const pets = [
-      { sprite: 'animals/dog', gx: 6.4, gy: 7.4, size: 64 },
-      { sprite: 'animals/cat', gx: 5.3, gy: 6.8, size: 58 },
-      { sprite: 'animals/duck', gx: 2.5, gy: 11.4, size: 58 }
-    ];
-    for (let i = 0; i < pets.length; i++) {
-      const pt = pets[i];
+    // Farm Pets (subtle, properly scaled 0.38–0.44H around farmhouse yard & pond)
+    for (const pt of [
+      { sprite: 'animals/dog', gx: 17.6, gy: 17.2 },
+      { sprite: 'animals/cat', gx: 15.2, gy: 17.0 },
+      { sprite: 'animals/duck', gx: 12.5, gy: 20.4 }
+    ]) {
       drawList.push({
         depth: pt.gx + pt.gy + 0.3,
         draw: () => {
           const p = gridToWorld(pt.gx, pt.gy);
-
-          this.drawSprite(pt.sprite, p.x, p.y + 6, pt.size, { anchorY: 0.88 });
+          this.drawShadow(p.x, p.y + 3, 14, 6);
+          this.drawScaledSprite(pt.sprite, p.x, p.y + 4);
         }
       });
     }
 
-    // All 9 Living World NPCs
-    for (let i = 0; i < (state.npcs || []).length; i++) {
-      const npc = state.npcs[i];
+    // Context-Aware NPCs (ONLY active roles appear; exact 1.0H scale; ZERO fake vertical hopping!)
+    for (const npc of (state.npcs || [])) {
+      if (!isNpcActiveInWorld(npc, state)) continue;
       drawList.push({
         depth: npc.gx + npc.gy + 0.4,
         draw: () => {
           const p = gridToWorld(npc.gx, npc.gy);
-
-          const key = npc.role==='vendor' ? 'characters/vendor' : npc.sprite;
-          const img = this.assets.get(key);
-          const wSize = img ? 112 * img.width / img.height : 70;
-          this.drawSprite(key, p.x, p.y + 8, wSize, { flipX: npc.flipX, anchorY: 0.96 });
+          const key = npc.role === 'vendor' ? 'characters/vendor' : npc.sprite;
+          this.drawShadow(p.x, p.y + 3, 16, 7);
+          this.drawScaledSprite(key, p.x, p.y + 5, { flipX: npc.flipX });
         }
       });
     }
 
-    // Delivery Truck (moves smoothly along main dirt road gy=14)
+    // Delivery Truck (1.32H, parked cleanly on the wide road shoulder gy=24.45, travels along main road)
     const truck = state.truck;
-    const truckGx = 9.5 + Math.max(0, Math.min(1,truck.progress || 0)) * 8.25;
+    const truckGx = 20.2 + (truck.progress || 0) * 16.0;
     drawList.push({
-      depth: truckGx + 14.4,
+      depth: truckGx + 24.45,
       draw: () => {
-        const p = gridToWorld(truckGx, 14.45);
-
-        const bounce = 0; // wheel/driver frame art is not yet available
-        this.drawSprite('vehicles/truck', p.x, p.y + 12, 165, {
-          flipX: truck.status === 'returning',
-          bobY: bounce,
-          anchorY: 0.85
-        });
+        const p = gridToWorld(truckGx, 24.45);
+        this.drawShadow(p.x, p.y + 6, 62, 24);
+        this.drawScaledSprite('vehicles/truck', p.x, p.y + 10, { flipX: truck.status === 'returning' });
         if (truck.status === 'reward_ready') {
-          this.drawSprite('ui/coin', p.x, p.y - 105 + Math.sin(this.anim.time * 6) * 5, 42, { anchorY: 0.5 });
+          this.drawSpriteWidth('ui/coin', p.x, p.y - 88, 38, { anchorY: 0.5 });
         }
-        this.registerHitBox('truck', 'truck_main', p.x, p.y - 34, 150, 105);
+        this.registerHitBox('truck', 'truck_main', p.x, p.y - 28, 130, 88);
       }
     });
 
-    // River Boat (docked at gx=10.5, gy=2.2; sails along river when departing)
+    // River Boat (only appears in open harbor water when unlocked at Lv4+, docked cleanly beside pier at gx=28.8)
     const boat = state.boat;
-    const boatGx = 10.5 + Math.max(0,Math.min(1,boat.riverX || 0)) * 7.4;
-    drawList.push({
-      depth: boatGx + 2.2,
-      draw: () => {
-        const p = gridToWorld(boatGx, 2.1);
-        const wave = Math.sin(this.anim.time * 3.2) * 4;
-        this.drawSprite('vehicles/boat', p.x, p.y + 16, 190, { bobY: wave, anchorY: 0.78 });
-        if (boat.status === 'reward_ready') {
-          this.drawSprite('ui/gift', p.x, p.y - 105 + Math.sin(this.anim.time * 6) * 5, 44, { anchorY: 0.5 });
+    if (state.level >= 4 || boat.unlocked) {
+      const boatGx = 29.0 + (boat.riverX || 0) * 11.0;
+      const boatGy = getRiverCenterGy(boatGx) + 0.25;
+      drawList.push({
+        depth: boatGx + boatGy,
+        draw: () => {
+          const p = gridToWorld(boatGx, boatGy);
+          this.drawScaledSprite('vehicles/boat', p.x, p.y + 12);
+          if (boat.status === 'reward_ready') {
+            this.drawSpriteWidth('ui/gift', p.x, p.y - 96, 40, { anchorY: 0.5 });
+          }
+          this.registerHitBox('boat', 'boat_main', p.x, p.y - 24, 155, 105);
         }
-        this.registerHitBox('boat', 'boat_main', p.x, p.y - 25, 175, 115);
-      }
-    });
+      });
+    }
 
-    // Painter's Algorithm Depth Sort
     drawList.sort((a, b) => a.depth - b.depth);
     for (const item of drawList) item.draw();
 
@@ -413,28 +566,28 @@ export class Renderer {
       this.drawIsoDiamondOutline(pv.gx, pv.gy, pv.fw, pv.fh, stroke, color);
       if (pv.sprite) {
         const wp = gridToWorld(pv.gx + pv.fw / 2, pv.gy + pv.fh / 2);
-        this.drawSprite(pv.sprite, wp.x, wp.y + 10, pv.fw === 1 ? 105 : 185, { alpha: 0.75, anchorY: 0.85 });
+        this.drawScaledSprite(pv.sprite, wp.x, wp.y + 10, { alpha: 0.78 });
       }
     }
 
-    // Layer 5: Chimney smoke particles
+    // Chimney Smoke Particles
     for (const s of this.anim.smoke) {
       const ratio = s.age / s.life;
       ctx.save();
-      ctx.globalAlpha = (1 - ratio) * 0.45;
+      ctx.globalAlpha = (1 - ratio) * 0.42;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(s.wx, s.wy, 8 + ratio * 16, 0, Math.PI * 2);
+      ctx.arc(s.wx, s.wy, 7 + ratio * 14, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // Layer 6: Floating feedback (+2, +XP, coins)
+    // Floating Feedback (+2, +XP)
     for (const f of this.anim.floaters) {
       const alpha = Math.max(0, 1 - f.age / f.life);
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = '800 20px "Nunito", "Segoe UI", sans-serif';
+      ctx.font = '800 18px "Nunito", "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 4;
       ctx.strokeStyle = 'rgba(42, 24, 10, 0.85)';
@@ -445,5 +598,21 @@ export class Renderer {
     }
 
     ctx.restore();
+
+    // Screen-Space Flying Harvest/Collect Icons arcing to Storage HUD!
+    for (const fl of this.anim.flyers) {
+      const t = Math.min(1, fl.age / fl.life);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const x = fl.sx + (fl.tx - fl.sx) * ease;
+      const y = fl.sy + (fl.ty - fl.sy) * ease - Math.sin(t * Math.PI) * 75;
+      const img = this.assets.get(fl.spriteKey);
+      if (img) {
+        const sz = 36 * (1 - t * 0.25);
+        ctx.save();
+        ctx.globalAlpha = 1 - t * 0.2;
+        ctx.drawImage(img, x - sz / 2, y - sz / 2, sz, sz);
+        ctx.restore();
+      }
+    }
   }
 }

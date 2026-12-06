@@ -2841,5 +2841,17 @@
       64
     ],
     "type": "static"
+  },
+  "ui/sickle": {
+    "file": "ui/sickle.png",
+    "size": [
+      192,
+      192
+    ],
+    "anchor": [
+      96,
+      96
+    ],
+    "type": "static"
   }
 }

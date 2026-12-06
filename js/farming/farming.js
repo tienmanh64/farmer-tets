@@ -41,13 +41,8 @@ export class FarmingSystem {
     if (crop.unlockLevel > this.state.level) {
       return { ok: false, reason: `Mở khóa ${crop.name} ở Cấp ${crop.unlockLevel}.` };
     }
-    // Hay Day style: use 1 seed from Silo if available; if 0 in Silo, buy 1 seed with coins so player never soft-locks
-    if (this.inventory.has(cropId, 1)) {
-      this.inventory.consume(cropId, 1);
-    } else if (this.economy.canAffordCoins(crop.seedCost)) {
-      this.economy.spendCoins(crop.seedCost);
-    } else {
-      return { ok: false, reason: `Không đủ hạt ${crop.name} hoặc xu (${crop.seedCost} xu).` };
+    if (!this.inventory.consume(cropId, 1)) {
+      return { ok: false, reason: `Hết giống ${crop.name}. Hãy bổ sung trong Silo.` };
     }
     plot.cropId = cropId;
     plot.plantedAt = now;

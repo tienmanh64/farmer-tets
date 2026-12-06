@@ -42,3 +42,13 @@ Bản cập nhật thực hiện trực tiếp trên farmers-core.zip được c
 - Không báo hoàn thành tất cả animation hoặc 13 cây nếu chưa bổ sung phần còn thiếu.
 
 Tên game: Farmers.
+
+## 3.0.1 — Gieo và thu hoạch bằng liềm
+- Chạm ô trống để mở giống, giữ kéo giống qua mặt đất; chạm cây chín để mở liềm, giữ kéo qua các ô chín. Nhấn công cụ đơn thuần không thực hiện giao dịch.
+- Mỗi ô gieo tiêu hao một nông sản trong Silo; thu hoạch trả hai. Không tự mua giống bằng xu. Có nút mua giống riêng khi hết (phương án dự phòng local của Farmers).
+- Giữ nguyên thời gian sinh trưởng, cấp độ và khóa lưu từ 3.0.0.
+- Kéo nhanh được lấy mẫu dọc đoạn di chuyển, bỏ qua ô không hợp lệ và chống lặp.
+- PNG liềm mới được vẽ vector rồi raster hóa; không dùng emoji.
+- Node regression 13/13; farming-drag 6/6 dùng mock DOM, kiểm tra logic và sự kiện. Test renderer gốc thất bại do kiểm tra sprite đường tùy chỉnh khi danh sách đường trống; bổ sung fixture đường tùy chỉnh cho đúng mục tiêu test.
+- Chromium mở được nhưng navigation bị ERR_BLOCKED_BY_ADMINISTRATOR; chưa nghiệm thu browser/mobile thật.
+- Chạy bằng HTTP static server hoặc GitHub Pages; không mở index.html qua file://.

@@ -142,5 +142,23 @@
     "js/ui/ui.js",
     "service-worker.js"
   ],
-  "removed": []
+  "removed": [],
+  "farming_3_0_1": {
+    "modified": [
+      "js/farming/farming.js",
+      "js/ui/ui.js",
+      "js/core/input.js",
+      "js/main.js",
+      "js/config/assets-config.js",
+      "assets/manifest.json",
+      "css/main.css",
+      "index.html",
+      "tests/core-regression.mjs"
+    ],
+    "added": [
+      "assets/ui/sickle.png",
+      "tests/farming-drag.mjs"
+    ],
+    "save_key_unchanged": true
+  }
 }

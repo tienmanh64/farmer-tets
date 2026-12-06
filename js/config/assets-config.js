@@ -32,7 +32,7 @@ export const STATIC_SPRITES = [
   // Vehicles
   'vehicles/truck', 'vehicles/boat',
   // UI icons
-  'ui/add', 'ui/basket', 'ui/cancel', 'ui/coin', 'ui/confirm', 'ui/crate', 'ui/diamond',
+  'ui/sickle', 'ui/add', 'ui/basket', 'ui/cancel', 'ui/coin', 'ui/confirm', 'ui/crate', 'ui/diamond',
   'ui/gift', 'ui/grain', 'ui/hammer', 'ui/heart', 'ui/move', 'ui/notebook', 'ui/settings',
   'ui/shop', 'ui/shovel', 'ui/watering_can', 'ui/xp',
   // Foundation completion

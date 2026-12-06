@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Farmers — Nông Trại 2.5D</title>
-  <meta name="theme-color" content="#4f9d26" />
+  <meta name="theme-color" content="#5fa832" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./css/main.css?v=2.1.2" />
+  <link rel="stylesheet" href="./css/main.css?v=3.0.1" />
 </head>
 <body>
   <div id="loading-splash">
@@ -17,7 +17,7 @@
 
   <canvas id="farm-canvas"></canvas>
 
-  <!-- Minimal Persistent HUD (Section 15) -->
+  <!-- Minimal Commercial Game HUD -->
   <header class="hud-top">
     <div class="hud-left">
       <div class="level-badge">
@@ -39,22 +39,25 @@
         <img src="./assets/ui/diamond.png" alt="Kim cương" class="hud-ico" />
         <span id="hud-diamonds">15</span>
       </div>
+      <button id="btn-reset-cam" class="ico-btn" title="Về trung tâm nông trại">
+        <img src="./assets/ui/move.png" alt="Camera" />
+      </button>
       <button id="btn-settings" class="ico-btn" title="Cài đặt">
         <img src="./assets/ui/settings.png" alt="Cài đặt" />
       </button>
     </div>
   </header>
 
-  <!-- Active swipe/placement tool banner -->
   <div id="tool-banner">
     <span id="tool-banner-text">Chế độ tương tác</span>
     <button id="btn-cancel-tool" class="btn-sm danger">Xong</button>
   </div>
 
-  <!-- Contextual tray (appears ONLY when tapping plot/pen/beehive) -->
+  <!-- Floating Contextual Bubble Tray -->
   <div id="context-tray"></div>
+  <!-- Live Drag Ghost Cursor -->
+  <div id="drag-ghost"></div>
 
-  <!-- Compact bottom action dock using Farmers Asset Pack UI icons -->
   <nav class="hud-dock">
     <button id="btn-build" class="dock-btn" title="Xây dựng">
       <img src="./assets/ui/hammer.png" alt="Xây dựng" />
@@ -69,10 +72,10 @@
       <img src="./assets/ui/notebook.png" alt="Đơn hàng" />
       <span>Đơn hàng</span>
     </button>
-    <button id="btn-boat" class="dock-btn" title="Bến thuyền">
+    <button id="btn-boat" class="dock-btn" title="Bến cảng">
       <span id="badge-boat" class="notif-dot"></span>
       <img src="./assets/vehicles/boat.png" alt="Thuyền" />
-      <span>Thuyền</span>
+      <span>Cảng</span>
     </button>
     <button id="btn-shop" class="dock-btn" title="Quầy ven đường">
       <img src="./assets/ui/shop.png" alt="Cửa hàng" />
@@ -80,7 +83,6 @@
     </button>
   </nav>
 
-  <!-- Modal -->
   <div id="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -93,11 +95,11 @@
 
   <div id="toast-box"></div>
 
-    <script>
+  <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
     }
   </script>
-  <script type="module" src="./js/main.js?v=2.1.2"></script>
+  <script type="module" src="./js/main.js?v=3.0.1"></script>
 </body>
 </html>

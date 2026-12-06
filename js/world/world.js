@@ -1,11 +1,16 @@
 /**
- * World Manager — Isometric 2:1 Projection (128x64 tile step),
- * Expandable Terrain Grid, Footprint Collision Detection, and Road/River Waypoints.
+ * Farmers 3.0 — Continuous Expandable World Engine (44x44 Isometric 2:1)
+ * - Playable Core Farm: gx 10..33, gy 10..33
+ * - Outer Natural Landscape Perimeter: lush meadow, rolling hills, forest, curving river
+ * - Zero floating diamond edges visible inside valid camera bounds!
  */
 export const TILE_W = 128;
 export const TILE_H = 64;
-export const MAP_COLS = 20;
-export const MAP_ROWS = 20;
+export const MAP_COLS = 44;
+export const MAP_ROWS = 44;
+
+export const PLAY_MIN = 10;
+export const PLAY_MAX = 33;
 
 export function gridToWorld(gx, gy) {
   return {
@@ -20,36 +25,57 @@ export function worldToGrid(wx, wy) {
   return { gx, gy };
 }
 
+/**
+ * Natural curving river centerline along the northeast flank of the world.
+ * Returns continuous gy center of the river for any gx in [0..44].
+ */
+export function getRiverCenterGy(gx) {
+  return 8.6 + Math.sin(gx * 0.22 - 0.6) * 1.45 + Math.cos(gx * 0.11) * 0.55;
+}
+
+export function getRiverHalfWidth(gx) {
+  // Slightly wider at the harbor cove (gx 25..31)
+  const cove = Math.exp(-Math.pow((gx - 28.5) / 3.8, 2)) * 0.65;
+  return 1.75 + cove;
+}
+
 export class WorldManager {
   constructor() {
     this.cols = MAP_COLS;
     this.rows = MAP_ROWS;
     this.tiles = [];
+    this.ambientNature = []; // Perimeter forest, river rocks, shoreline bushes (non-blocking scenic layer)
     this.buildBaseTerrain();
+    this.buildAmbientNature();
   }
 
   buildBaseTerrain() {
-    // Tile types: 'grass', 'grass_flowers', 'dirt_path', 'path_corner', 'path_cross', 'water_edge', 'riverbank', 'pond', 'rocks_grass', 'locked'
     this.tiles = [];
     for (let gy = 0; gy < this.rows; gy++) {
       const row = [];
       for (let gx = 0; gx < this.cols; gx++) {
-        if (gy <= 2) {
+        const rc = getRiverCenterGy(gx);
+        const rw = getRiverHalfWidth(gx);
+        const distRiver = Math.abs(gy - rc);
+
+        if (distRiver <= rw) {
           row.push('water_edge');
-        } else if (gy === 3) {
+        } else if (distRiver <= rw + 1.05) {
           row.push('riverbank');
-        } else if (gy === 14 && gx >= 1 && gx <= 18) {
-          row.push(gx === 6 ? 'path_cross' : 'dirt_path');
-        } else if (gx === 6 && gy >= 14 && gy <= 17) {
-          row.push(gy === 14 ? 'path_cross' : 'dirt_path');
-        } else if (gx >= 15 && gy >= 5 && gy <= 12) {
+        } else if (gy === 24 && gx >= 0 && gx < this.cols) {
+          // Continuous main rural delivery road spanning entire horizon
+          row.push('dirt_path');
+        } else if (gx === 19 && gy >= 18 && gy <= 24) {
+          // Farm courtyard lane connecting farmhouse & order board to main road
+          row.push('dirt_path');
+        } else if (gx === 15 && gy >= 24 && gy <= 26) {
+          // Roadside market lane
+          row.push('dirt_path');
+        } else if (gx >= 27 && gx <= 33 && gy >= 14 && gy <= 22) {
+          // East locked expansion woodland
           row.push('locked');
-        } else if (gx === 2 && gy === 11) {
+        } else if (gx === 12 && gy === 20) {
           row.push('pond');
-        } else if ((gx + gy * 3) % 7 === 0 && gy >= 4 && gy <= 18) {
-          row.push('grass_flowers');
-        } else if ((gx === 1 && gy === 6) || (gx === 14 && gy === 16)) {
-          row.push('rocks_grass');
         } else {
           row.push('grass');
         }
@@ -58,18 +84,65 @@ export class WorldManager {
     }
   }
 
+  buildAmbientNature() {
+    // Deterministic rich perimeter woodland & river-edge scenery so the world feels vast & alive
+    this.ambientNature = [];
+    const treeTypes = ['decor/tree_leafy', 'decor/tree_pine', 'decor/tree_apple', 'decor/tree_flowering'];
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    for (let gy = 1; gy < this.rows - 1; gy++) {
+      for (let gx = 1; gx < this.cols - 1; gx++) {
+        const t = this.tiles[gy][gx];
+        if (t === 'water_edge' || t === 'dirt_path' || t === 'pond') continue;
+
+        const isOuter = gx < PLAY_MIN || gx > PLAY_MAX || gy < PLAY_MIN || gy > PLAY_MAX;
+        const isRiverbank = t === 'riverbank';
+
+        // Keep harbor cove clear for dock & boat
+        if (gx >= 26 && gx <= 31 && gy >= 8 && gy <= 13) continue;
+
+        if (isRiverbank) {
+          const r = rand();
+          if (r < 0.16) {
+            this.ambientNature.push({ sprite: 'decor/rocks', gx: gx + 0.35 + rand() * 0.3, gy: gy + 0.35 + rand() * 0.3, scaleMult: 0.75 + rand() * 0.35 });
+          } else if (r < 0.30) {
+            this.ambientNature.push({ sprite: rand() < 0.5 ? 'decor/bush_white' : 'decor/bush_pink', gx: gx + 0.3 + rand() * 0.4, gy: gy + 0.3 + rand() * 0.4, scaleMult: 0.8 + rand() * 0.3 });
+          }
+          continue;
+        }
+
+        if (isOuter) {
+          // Dense scenic forest around outer ring
+          const r = rand();
+          if (r < 0.24) {
+            const spr = treeTypes[Math.floor(rand() * treeTypes.length)];
+            this.ambientNature.push({ sprite: spr, gx: gx + 0.25 + rand() * 0.5, gy: gy + 0.25 + rand() * 0.5, scaleMult: 0.82 + rand() * 0.38 });
+          } else if (r < 0.34) {
+            this.ambientNature.push({ sprite: rand() < 0.5 ? 'decor/bush_pink' : 'decor/bush_white', gx: gx + 0.2 + rand() * 0.6, gy: gy + 0.2 + rand() * 0.6, scaleMult: 0.85 + rand() * 0.3 });
+          } else if (r < 0.39) {
+            this.ambientNature.push({ sprite: 'decor/rocks', gx: gx + 0.3 + rand() * 0.4, gy: gy + 0.3 + rand() * 0.4, scaleMult: 0.8 + rand() * 0.3 });
+          }
+        }
+      }
+    }
+  }
+
   applyStateOverrides(state) {
     this.buildBaseTerrain();
     if (state.unlockedExpansion) {
-      for (let gy = 5; gy <= 12; gy++) {
-        for (let gx = 15; gx <= 19; gx++) {
+      for (let gy = 14; gy <= 22; gy++) {
+        for (let gx = 27; gx <= 33; gx++) {
           if (this.tiles[gy]?.[gx] === 'locked') this.tiles[gy][gx] = 'grass';
         }
       }
     }
     for (const r of (state.roads || [])) {
       if (this.inBounds(r.gx, r.gy) && this.tiles[r.gy][r.gx] !== 'water_edge' && this.tiles[r.gy][r.gx] !== 'riverbank') {
-        this.tiles[r.gy][r.gx] = r.tile || 'dirt_path';
+        this.tiles[r.gy][r.gx] = 'dirt_path';
       }
     }
   }
@@ -78,13 +151,16 @@ export class WorldManager {
     return gx >= 0 && gy >= 0 && gx < this.cols && gy < this.rows;
   }
 
+  isPlayableTile(gx, gy) {
+    return gx >= PLAY_MIN && gx <= PLAY_MAX && gy >= PLAY_MIN && gy <= PLAY_MAX;
+  }
+
   isTileBuildable(gx, gy, state, ignoreId = null) {
-    if (!this.inBounds(gx, gy)) return false;
+    if (!this.isPlayableTile(gx, gy)) return false;
     const t = this.tiles[gy][gx];
-    if (t === 'water_edge' || t === 'riverbank' || t === 'pond' || t === 'locked' || t === 'dirt_path' || t === 'path_cross' || t === 'path_corner') {
+    if (t === 'water_edge' || t === 'riverbank' || t === 'pond' || t === 'locked' || t === 'dirt_path') {
       return false;
     }
-    // Check collision against all placed entities
     for (const p of state.plots) {
       if (p.id !== ignoreId && p.gx === gx && p.gy === gy) return false;
     }

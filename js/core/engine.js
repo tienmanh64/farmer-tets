@@ -1,6 +1,7 @@
 /**
- * Farmers Core Game Engine — Central State Orchestrator
- * Coordinates all 15+ modular systems with a single shared state tree.
+ * Farmers 3.0 — Core Game Engine Orchestrator
+ * Cleanly zoned Lv1 starter farm inside the 44x44 continuous world,
+ * plus automatic non-destructive coordinate migration from 20x20 saves!
  */
 import { EventBus } from './event-bus.js';
 import { WorldManager } from '../world/world.js';
@@ -21,6 +22,7 @@ import { CloudSyncAdapter } from '../save/cloud-sync.js';
 
 export function createStarterState(now = Date.now()) {
   return {
+    worldVersion: 3,
     farmName: 'Farmers',
     level: 1,
     xp: 0,
@@ -37,28 +39,32 @@ export function createStarterState(now = Date.now()) {
       nail: 2,
       plank: 2
     },
+    // Clean 3x2 starter cropland (gx 14..16, gy 19..20)
     plots: [
-      { id: 'plot_1', gx: 5, gy: 10, cropId: 'wheat', plantedAt: now - 20000 },
-      { id: 'plot_2', gx: 6, gy: 10, cropId: 'wheat', plantedAt: now - 20000 },
-      { id: 'plot_3', gx: 7, gy: 10, cropId: 'corn',  plantedAt: now - 12000 },
-      { id: 'plot_4', gx: 5, gy: 11, cropId: null,    plantedAt: 0 },
-      { id: 'plot_5', gx: 6, gy: 11, cropId: null,    plantedAt: 0 },
-      { id: 'plot_6', gx: 7, gy: 11, cropId: null,    plantedAt: 0 }
+      { id: 'plot_1', gx: 14, gy: 19, cropId: 'wheat', plantedAt: now - 20000 },
+      { id: 'plot_2', gx: 15, gy: 19, cropId: 'wheat', plantedAt: now - 20000 },
+      { id: 'plot_3', gx: 16, gy: 19, cropId: 'corn',  plantedAt: now - 12000 },
+      { id: 'plot_4', gx: 14, gy: 20, cropId: null,    plantedAt: 0 },
+      { id: 'plot_5', gx: 15, gy: 20, cropId: null,    plantedAt: 0 },
+      { id: 'plot_6', gx: 16, gy: 20, cropId: null,    plantedAt: 0 }
     ],
+    // Well-spaced master zoning (zero crowding!)
     buildings: [
-      { id: 'bld_farmhouse', type: 'farmhouse', name: 'Nhà nông trại', gx: 4, gy: 4, footprint: [3, 3], sprite: 'buildings/farmhouse', drawW: 255 },
-      { id: 'bld_barn',      type: 'barn',      name: 'Nhà kho',       gx: 8, gy: 4, footprint: [2, 2], sprite: 'buildings/barn',      drawW: 200 },
-      { id: 'bld_silo',      type: 'silo',      name: 'Silo',          gx: 10, gy: 4, footprint: [1, 1], sprite: 'buildings/silo',     drawW: 125 },
-      { id: 'bld_dock',      type: 'dock',      name: 'Bến thuyền',    gx: 10, gy: 2, footprint: [2, 2], sprite: 'buildings/dock',     drawW: 185 },
-      { id: 'bld_orders',    type: 'order_board', name: 'Bảng đơn hàng', gx: 8, gy: 13, footprint: [1, 1], sprite: 'buildings/order_board', drawW: 112 },
-      { id: 'bld_market',    type: 'market',    name: 'Quầy ven đường', gx: 4, gy: 15, footprint: [2, 2], sprite: 'buildings/market',   drawW: 178 }
+      { id: 'bld_farmhouse', type: 'farmhouse',   name: 'Nhà nông trại',  gx: 15, gy: 14, footprint: [3, 3], sprite: 'buildings/farmhouse' },
+      { id: 'bld_barn',      type: 'barn',        name: 'Nhà kho',        gx: 20, gy: 14, footprint: [2, 2], sprite: 'buildings/barn' },
+      { id: 'bld_silo',      type: 'silo',        name: 'Silo',           gx: 23, gy: 14, footprint: [1, 1], sprite: 'buildings/silo' },
+      { id: 'bld_dock',      type: 'dock',        name: 'Bến cảng',       gx: 28, gy: 10, footprint: [2, 2], sprite: 'buildings/dock' },
+      { id: 'bld_orders',    type: 'order_board', name: 'Bảng đơn hàng',  gx: 18, gy: 22, footprint: [1, 1], sprite: 'buildings/order_board' },
+      { id: 'bld_market',    type: 'market',      name: 'Quầy ven đường', gx: 14, gy: 25, footprint: [2, 2], sprite: 'buildings/market' }
     ],
+    // Starter Feed Mill spaced cleanly in Production Zone
     machines: [
-      { id: 'mach_feed_mill_1', type: 'feed_mill', gx: 11, gy: 6, footprint: [2, 2], queue: [], readyOutputs: [] }
+      { id: 'mach_feed_mill_1', type: 'feed_mill', gx: 24, gy: 17, footprint: [2, 2], queue: [], readyOutputs: [] }
     ],
+    // Starter Chicken Pen spaced cleanly in Livestock Zone
     pens: [
       {
-        id: 'pen_chicken_1', animalType: 'chicken', gx: 10, gy: 10, footprint: [2, 2],
+        id: 'pen_chicken_1', animalType: 'chicken', gx: 20, gy: 19, footprint: [2, 2],
         animals: [
           { id: 'chicken_1', state: 'hungry', visualSubState: 'walking', fedAt: 0, ox: -0.35, oy: -0.1, flipX: false },
           { id: 'chicken_2', state: 'ready',  visualSubState: 'goofy',   fedAt: now - 30000, ox: 0.25, oy: 0.15, flipX: true },
@@ -69,15 +75,12 @@ export function createStarterState(now = Date.now()) {
     beehive: null,
     roads: [],
     decorations: [
-      { id: 'dec_1', type: 'tree_leafy',     gx: 1, gy: 4 },
-      { id: 'dec_2', type: 'tree_pine',      gx: 2, gy: 5 },
-      { id: 'dec_3', type: 'tree_apple',     gx: 13, gy: 4 },
-      { id: 'dec_4', type: 'tree_flowering', gx: 3, gy: 8 },
-      { id: 'dec_5', type: 'bush_pink',      gx: 8, gy: 8 },
-      { id: 'dec_6', type: 'bush_white',     gx: 9, gy: 8 },
-      { id: 'dec_7', type: 'tree_leafy',     gx: 1, gy: 15 },
-      { id: 'dec_8', type: 'tree_pine',      gx: 15, gy: 16 },
-      { id: 'dec_9', type: 'rocks',          gx: 13, gy: 12 }
+      { id: 'dec_1', type: 'tree_flowering', gx: 13, gy: 14 },
+      { id: 'dec_2', type: 'bush_pink',      gx: 18, gy: 16 },
+      { id: 'dec_3', type: 'bush_white',     gx: 19, gy: 16 },
+      { id: 'dec_4', type: 'tree_apple',     gx: 25, gy: 14 },
+      { id: 'dec_5', type: 'tree_leafy',     gx: 12, gy: 25 },
+      { id: 'dec_6', type: 'rocks',          gx: 23, gy: 21 }
     ],
     orders: [],
     truck: {
@@ -94,6 +97,30 @@ export function createStarterState(now = Date.now()) {
   };
 }
 
+function migrateToWorldV3(st) {
+  if (!st || st.worldVersion >= 3) return st;
+  // Non-destructive migration from 20x20 world to 44x44 world: offset coordinates by (+10, +10)
+  const shift = (arr) => {
+    if (!Array.isArray(arr)) return;
+    for (const o of arr) {
+      if (typeof o.gx === 'number') o.gx += 10;
+      if (typeof o.gy === 'number') o.gy += 10;
+    }
+  };
+  shift(st.plots);
+  shift(st.machines);
+  shift(st.pens);
+  shift(st.roads);
+  shift(st.decorations);
+  if (st.beehive) { st.beehive.gx += 10; st.beehive.gy += 10; }
+  // Snap core landmark buildings to new clean zoning
+  const fresh = createStarterState();
+  st.buildings = fresh.buildings;
+  st.npcs = createInitialNpcs();
+  st.worldVersion = 3;
+  return st;
+}
+
 export class GameEngine {
   constructor() {
     this.bus = new EventBus();
@@ -102,7 +129,7 @@ export class GameEngine {
     this.world = new WorldManager();
 
     const loaded = this.saveManager.load();
-    this.state = loaded?.state || createStarterState();
+    this.state = loaded?.state ? migrateToWorldV3(loaded.state) : createStarterState();
     this.world.applyStateOverrides(this.state);
 
     this.economy = new EconomySystem(this.state, this.bus);
@@ -118,7 +145,6 @@ export class GameEngine {
     this.npc = new NpcSystem(this.state, this.shop);
     this.building = new BuildingSystem(this.state, this.economy, this.inventory, this.world, this.beekeeping, this.bus);
 
-    // Offline catch-up on boot
     const now = Date.now();
     this.orders.ensureOrders();
     this.shop.ensureSlots();

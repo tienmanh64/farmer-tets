@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-12-06T10:46:24Z",
+  "testedAt": "2026-12-06T11:42:16.576Z",
   "environment": "Node.js ESM; renderer draw calls use mock Canvas, not a browser screenshot",
   "tests": [
     {
@@ -55,19 +55,13 @@
       "status": "PASS"
     }
   ],
-  "version": "2.1.1",
-  "newItemIconsVerified": [
-    "assets/items/egg.png",
-    "assets/items/milk.png",
-    "assets/items/flour.png",
-    "assets/items/bottled_honey.png",
-    "assets/items/corn_bread.png",
-    "assets/items/carrot_pie.png",
-    "assets/items/honey_cake.png",
-    "assets/items/syrup.png",
-    "assets/items/beeswax.png",
-    "assets/items/aquatic_feed.png",
-    "assets/items/nail.png",
-    "assets/items/plank.png"
-  ]
+  "farmingDrag": {
+    "passed": 6,
+    "total": 6,
+    "environment": "Node.js mock DOM and pointer events"
+  },
+  "browser": {
+    "status": "blocked",
+    "error": "ERR_BLOCKED_BY_ADMINISTRATOR"
+  }
 }
