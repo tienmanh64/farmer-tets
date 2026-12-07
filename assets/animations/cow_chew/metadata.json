@@ -1,0 +1,14 @@
+{
+  "cols": 4,
+  "rows": 1,
+  "frames": 4,
+  "fps": 4,
+  "source": "cow_goofy_actions",
+  "sourceFrames": [
+    0,
+    1,
+    2,
+    0
+  ],
+  "note": "Extracted pose sequence; not a new full directional animation."
+}

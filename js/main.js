@@ -1,101 +1,86 @@
-/**
- * Farmers Foundation 1.0 — Main Entry
- */
-import { GameEngine } from './core/engine.js';
-import { WorldManager } from './core/world.js';
-import { Camera } from './core/camera.js';
-import { AssetManager } from './core/assets.js';
-import { AnimationManager } from './core/animation.js';
-import { Renderer } from './core/renderer.js';
-import { InputManager } from './core/input.js';
-import { UIManager } from './ui.js';
+console.log('Farmers – map kiểu Hay Day đã nạp');
+import { Assets } from './assets.js?v=5';
+import { Camera } from './camera.js?v=5';
+import { Renderer } from './render.js?v=5';
+import { World } from './world.js?v=5';
+import { bindInput } from './input.js?v=5';
+import { FARM } from '../data/farm.js?v=5';
+import { state, events, emit } from './state.js?v=5';
+import { toScreen } from './iso.js?v=5';
 
-function initMobileLandscape(onResize) {
-  const check = () => {
-    const portrait = window.innerHeight > window.innerWidth;
-    const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-    const show = portrait && (touch || window.innerWidth < 768);
-    document.body.classList.toggle('is-mobile-portrait', show);
-    if (!show) setTimeout(onResize, 100);
-  };
-  document.getElementById('btn-lock-landscape')?.addEventListener('click', async () => {
-    try {
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-      if (screen.orientation?.lock) await screen.orientation.lock('landscape');
-      check();
-    } catch {}
-  });
-  window.addEventListener('resize', () => { check(); onResize(); });
-  window.addEventListener('orientationchange', () => setTimeout(() => { check(); onResize(); }, 140));
-  check();
+const $ = (id) => document.getElementById(id);
+const assets = new Assets();
+try { await assets.init(); } catch (err) {
+  document.querySelector('#loading .ld').textContent = 'Không tải được assets/manifest.json — hãy chạy qua http (python3 -m http.server), không mở file://';
+  throw err;
 }
+const world = new World(FARM);
+const cam = new Camera(world.land);
+const canvas = $('game'), renderer = new Renderer(canvas, assets);
+const ui = { hover: null, selected: null };
 
-async function boot() {
-  const engine = new GameEngine();
-  engine.init();
+await assets.load(world.neededKeys(), (p) => { $('loadbar').style.width = (p * 100).toFixed(0) + '%'; });
+$('loading').remove();
 
-  const assets = new AssetManager();
-  const bar = document.getElementById('splash-fill');
-  await assets.loadAll((done, total) => {
-    if (bar) bar.style.width = `${Math.round((done / Math.max(1, total)) * 100)}%`;
-  });
+const icon = (id, key) => { const a = assets.get(key); if (a) $(id).src = a.img.src; };
+['coin', 'diamond', 'xp'].forEach((n) => icon('i-' + n, 'ui/' + n));
+document.querySelectorAll('[data-btn]').forEach((b) => {
+  const img = document.getElementById('b-' + b.dataset.btn);
+  if (img) icon('b-' + b.dataset.btn, 'ui/' + b.dataset.icon);
+});
+const refreshHud = () => {
+  $('v-coin').textContent = state.coins;
+  $('v-gem').textContent = state.gems;
+  $('v-lv').textContent = state.level;
+  $('v-xp').textContent = state.xp + '/' + state.xpNext;
+  $('xpfill').style.width = (state.xp / state.xpNext * 100) + '%';
+};
+refreshHud(); events.addEventListener('state', refreshHud);
 
-  const canvas = document.getElementById('farm-canvas');
-  const world = new WorldManager();
-  const camera = new Camera({ minX: -980, maxX: 980, minY: 110, maxY: 1020 });
-  const anim = new AnimationManager(engine);
-  const renderer = new Renderer(canvas, engine, world, camera, assets, anim);
-  renderer.resize();
+const toast = (msg) => {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1600);
+};
+document.querySelectorAll('[data-btn]').forEach((b) => b.addEventListener('click', () => {
+  emit('ui:' + b.dataset.btn);
+  toast('Tính năng này sẽ làm sau');
+}));
 
-  const ui = new UIManager(engine, assets, anim);
+// Camera bắt đầu ở giữa nông trại, thấy nhà chính, nhà máy và ruộng cùng lúc (tương tự màn hình đầu của Hay Day).
+const start = toScreen(19.5, 17);
+cam.x = start.x; cam.y = start.y;
+cam.setZoom(Math.max(0.55, Math.min(0.95, Math.min(innerWidth / 1700, innerHeight / 950))));
+cam.clamp();
+if (world.warnings.length) console.warn('[layout] ' + world.warnings.length + ' cảnh báo bố cục:\n' + world.warnings.join('\n'));
 
-  new InputManager(canvas, camera, renderer, {
-    canSweep: (hit) => ui.canSweep(hit),
-    onSweep: (hit) => ui.handleSweep(hit),
-    onTap: (hit) => ui.handleTap(hit),
-  });
+const describe = (c) => {
+  if (!c) return '';
+  const ent = world.occ[c.j][c.i], ter = world.terrain[c.j][c.i];
+  return `Ô (${c.i}, ${c.j}) · ${ter}${ent ? ' · ' + ent : ''}`;
+};
+const NAMES = {
+  tractor: 'Máy kéo', aquaculture_filter: 'Bộ lọc ao', seed_planter: 'Máy gieo hạt', honey_extractor: 'Máy ép mật', forklift: 'Xe nâng', grain_mill: 'Máy xay ngũ cốc', plow: 'Máy cày', water_pump: 'Máy bơm nước',
+  farmhouse: 'Nhà chính', barn: 'Kho chứa', silo: 'Silo', market: 'Quầy ven đường', order_board: 'Bảng đơn hàng', dock: 'Bến tàu',
+  beehive: 'Tổ ong', bakery: 'Lò bánh', feed_mill: 'Máy thức ăn', dairy: 'Nhà máy sữa', sugar_mill: 'Máy đường', fish_pond: 'Ao nuôi'
+};
+const nameOf = (tag) => !tag ? null : tag === 'plot' ? 'Ô ruộng' : tag === 'decor' ? null : tag.startsWith('pen:') ? (tag === 'pen:cow' ? 'Chuồng bò' : 'Chuồng gà') : NAMES[tag.split('/')[1]];
+const bubble = $('bubble');
+const placeBubble = () => {
+  const c = ui.selected, nm = c && nameOf(world.occ[c.j][c.i]); if (!nm) return bubble.classList.remove('on');
+  const p = toScreen(c.i + 0.5, c.j + 0.5), x = (p.x - cam.x) * cam.zoom + renderer.vw / 2, y = (p.y - cam.y) * cam.zoom + renderer.vh / 2 - 30 * cam.zoom;
+  bubble.textContent = nm; bubble.style.left = x + 'px'; bubble.style.top = y + 'px'; bubble.classList.add('on');
+};
 
-  engine.onChange((state, ev) => {
-    ui.renderHUD();
-    if (!ev) return;
-    if (ev.type === 'toast') ui.showToast(ev.text, ev.kind);
-    else if (ev.type === 'level_up') ui.showLevelUp(ev);
-    else if (ev.type === 'harvested') {
-      anim.spawnFloat(ev.plot.gx, ev.plot.gy, `+${ev.qty} ${ev.crop.name}`, ev.crop.icon, '#fef08a');
-      anim.spawnFloat(ev.plot.gx, ev.plot.gy - 0.5, `+${ev.crop.xp} XP`, 'icon_star', '#60a5fa');
-    } else if (ev.type === 'animal_collected') {
-      anim.spawnFloat(ev.pen.gx, ev.pen.gy, `+${ev.count} ${ev.meta.productName}`, ev.meta.productIcon, '#fef08a');
-    } else if (ev.type === 'tick') ui.refreshLive();
-  });
+bindInput(canvas, cam, renderer, ui, world, (c) => {
+  ui.selected = c; $('info').textContent = describe(c); emit('tile:tap', c);
+  const e = c && world.entAt(c.i, c.j); if (e && e.poke) e.poke(performance.now() / 1000);
+});
 
-  initMobileLandscape(() => renderer.resize());
-
-  // 1 Hz logic tick + 60 FPS render loop
-  setInterval(() => { engine.tick(Date.now()); ui.refreshLive(); }, 1000);
-
-  let lastTs = performance.now();
-  function loop(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
-    lastTs = ts;
-    camera.update(dt);
-    anim.update(dt, Date.now());
-    renderer.render(Date.now());
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) engine.save();
-    else engine.tick(Date.now());
-  });
-  window.addEventListener('pagehide', () => engine.save());
-
-  const splash = document.getElementById('loading-splash');
-  if (splash) { splash.classList.add('hide'); setTimeout(() => splash.remove(), 380); }
-
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(() => {});
-  }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
+  world.update(dt, t); renderer.draw(world, cam, t, ui); placeBubble();
+  requestAnimationFrame(frame);
 }
-
-boot();
+requestAnimationFrame(frame);
+window.game = { assets, world, cam, renderer, state, emit, events };
