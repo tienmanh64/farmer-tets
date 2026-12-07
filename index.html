@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Farmers v3 – Map Foundation</title><link rel="stylesheet" href="css/style.css"></head>
+<title>Farmers</title><link rel="stylesheet" href="css/style.css"></head>
 <body>
 <canvas id="game"></canvas>
 <div id="loading"><div class="ld">Farmers</div><div class="bar"><i id="loadbar"></i></div></div>
@@ -11,13 +11,15 @@
   <div class="pill"><img class="ic" id="i-coin" alt=""><b id="v-coin">0</b><button class="plus" data-btn="buycoin" data-icon="add"><img id="b-buycoin" alt="+"></button></div>
   <div class="pill"><img class="ic" id="i-diamond" alt=""><b id="v-gem">0</b><button class="plus" data-btn="buygem" data-icon="add"><img id="b-buygem" alt="+"></button></div>
 </div>
-<div class="hud bl"><button class="big" data-btn="shop" data-icon="shop"><img id="b-shop" alt="Cửa hàng"></button><span>Cửa hàng</span></div>
-<div class="hud br">
-  <div class="col"><button data-btn="orders" data-icon="notebook"><img id="b-orders" alt="Đơn hàng"></button><span>Đơn hàng</span></div>
-  <div class="col"><button data-btn="build" data-icon="hammer"><img id="b-build" alt="Xây dựng"></button><span>Xây dựng</span></div>
+<div class="dock">
+  <button data-btn="build" data-icon="hammer"><img id="b-build" alt=""><span>Xây dựng</span></button>
+  <button data-btn="storage" data-icon="crate"><img id="b-storage" alt=""><span>Kho</span></button>
+  <button data-btn="orders" data-icon="notebook"><img id="b-orders" alt=""><span>Đơn hàng</span></button>
+  <button data-btn="port" data-icon="buildings/dock"><img id="b-port" alt=""><span>Cảng</span></button>
+  <button data-btn="shop" data-icon="shop"><img id="b-shop" alt=""><span>Cửa hàng</span></button>
 </div>
 <div id="bubble"></div>
 <div id="info"></div><div id="toast"></div>
 <div id="hint">Kéo để di chuyển · Cuộn/chụm để zoom</div>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=8"></script>
 </body></html>

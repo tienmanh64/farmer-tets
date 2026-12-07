@@ -69,6 +69,9 @@ export class Prop extends Entity {
     const a = r.assets.get(this.key); if (!a) return;
     const fp = this.hasFp ? [this.fx, this.fy] : null, s = spriteScale(this.key, a.meta, fp);
     const p = this.pos(), soil = a.meta.soilWidth ? 0.46 * TH : 0;   // đáy ô đất, không phải tâm ô
+    if (this.key.startsWith('cc/')) {                                 // cây trồng: 4 khóm/ô, vẽ từ sau ra trước, mọc từ luống
+      const s2 = s * 0.62; for (const [ox, oy] of [[0, -14], [-28, 0], [28, 0], [0, 14]]) drawStatic(ctx, a, this.key, p.x + ox, p.y + soil + oy, s2); return;
+    }
     const dt = t - this.pop;
     if (dt >= 0 && dt < 0.4) {                                        // chạm vào: nhún như Hay Day
       const z = Math.sin(dt / 0.4 * Math.PI * 2) * (1 - dt / 0.4);

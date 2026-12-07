@@ -26,6 +26,36 @@ export class Renderer {
     const c = this.ctx, w = TW + over, h = TH + over / 2;
     c.drawImage(mip(a.img, w / a.img.width * k).src, p.x - w / 2, p.y - h / 2, w, h);
   }
+  // Nền ruộng kiểu Hay Day: một khối đất cày liền, luống chạy dọc, mép bo tròn, viền cỏ lấn vào. Vẽ sẵn 1 lần/khối.
+  field(c, f) {
+    const key = f.i + ',' + f.j; this._f ||= {};
+    if (!this._f[key]) {
+      const W = (f.cols + f.rows) * TW / 2 + 60, H = (f.cols + f.rows) * TH / 2 + 60, ox = f.rows * TW / 2 + 30, oy = 30, sc = 2;
+      const cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; const x = cv.getContext('2d'); x.scale(sc, sc);
+      let sd = f.i * 131 + f.j * 17; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      const P = (u, v) => [ox + (u - v) * TW / 2, oy + (u + v) * TH / 2], m = 0.07, C = f.cols, Rw = f.rows;
+      const poly = () => { x.beginPath(); [[m, m], [C - m, m], [C - m, Rw - m], [m, Rw - m]].forEach(([u, v], n) => x[n ? 'lineTo' : 'moveTo'](...P(u, v))); x.closePath(); };
+      x.lineJoin = 'round'; poly(); x.lineWidth = 16; x.strokeStyle = 'rgba(40,24,10,.28)'; x.stroke();       // bóng rìa
+      poly(); x.fillStyle = '#6a3c1f'; x.strokeStyle = '#6a3c1f'; x.lineWidth = 12; x.fill(); x.stroke();
+      x.save(); poly(); x.clip();
+      for (let k = 0; k < Rw * 4; k++) {                                                  // luống dọc theo trục i
+        const v = k / 4 + 0.125; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(...P(0, v)); x.lineTo(...P(C, v)); x.strokeStyle = '#43240f'; x.lineWidth = 5; x.stroke();
+        x.beginPath(); x.moveTo(...P(0, v + 0.1)); x.lineTo(...P(C, v + 0.1)); x.strokeStyle = '#94592f'; x.lineWidth = 4; x.stroke();
+      }
+      for (let n = 0; n < C * Rw * 7; n++) { const [px, py] = P(R() * C, R() * Rw); x.fillStyle = R() < 0.5 ? '#b89c78' : '#3a200e'; x.beginPath(); x.arc(px, py, 1 + R() * 1.4, 0, 7); x.fill(); }
+      x.restore();
+      x.strokeStyle = '#2f9a1c'; x.lineWidth = 2; x.lineCap = 'round';                   // cỏ lấn ở mép
+      [[0, 0, C, 0], [C, 0, C, Rw], [C, Rw, 0, Rw], [0, Rw, 0, 0]].forEach(([u0, v0, u1, v1], e) => {
+        for (let n = 0; n < (e % 2 ? Rw : C) * 5; n++) {
+          const t = R(), [px, py] = P(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t), a = -Math.PI / 2 + (R() - 0.5) * 1.2, l = 3 + R() * 5;
+          x.beginPath(); x.moveTo(px, py + 1); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+        }
+      });
+      this._f[key] = { cv, ox, oy, W, H };
+    }
+    const g = this._f[key], p = toScreen(f.i, f.j); c.drawImage(g.cv, p.x - g.ox, p.y - g.oy, g.W, g.H);
+  }
   draw(world, cam, t, ui) {
     const c = this.ctx, k = this.dpr * cam.zoom; view.k = k;
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -50,9 +80,9 @@ export class Renderer {
       const g = fr('terrain/grass_v' + (h < 5 ? 0 : h - 4));
       if (g) this.tile(g, p, k);
       if (ter === 'road') { const a = fr('terrain/road_' + world.roadMask(i, j)); if (a) this.tile(a, p, k); }
-      else if (ter === 'soil') { const a = fr('terrain/soil'); if (a) this.tile(a, p, k); }
       if (sm) { const a = fr('terrain/shore_' + sm); if (a) this.tile(a, p, k, 1.2); }
     }
+    for (const f of world.data.fields || []) this.field(c, f);
     if (this.debug.grid) {
       c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1 / cam.zoom;
       for (let j = 0; j < world.h; j++) for (let i = 0; i < world.w; i++) { diamond(c, i, j); c.stroke(); }

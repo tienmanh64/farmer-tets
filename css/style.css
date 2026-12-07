@@ -29,3 +29,25 @@ button img{width:68%;height:68%;object-fit:contain}
 #toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-10px);opacity:0;background:rgba(32,26,18,.78);color:#fff;padding:8px 16px;border-radius:16px;font-size:14px;transition:.2s;pointer-events:none;z-index:5}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:760px){#hint{display:none}.pill{min-width:116px;font-size:16px}.xpbar{width:132px}}
+
+/* ---- Thanh nút dưới + bảng gameplay (kiểu Hay Day) ---- */
+.dock{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;z-index:5}
+.dock button{width:66px;height:70px;border:2px solid #8a5524;border-radius:12px;background:linear-gradient(#fdeec9,#ecc882);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font:700 11px system-ui,sans-serif;color:#4a2a0c;box-shadow:0 3px 0 #b07a3e,0 5px 8px #0004}
+.dock button:active{transform:translateY(2px);box-shadow:0 1px 0 #b07a3e}
+.dock img{width:40px;height:40px;object-fit:contain}
+#gp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,94vw);max-height:76vh;display:none;flex-direction:column;background:#fff6dc;border:3px solid #8a5524;border-radius:16px;z-index:20;font:14px system-ui,sans-serif;color:#3b2410;box-shadow:0 10px 34px #0007}
+#gp .gh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#e9c27a;border-radius:12px 12px 0 0;font-size:16px}
+#gp .gh button{border:0;background:#c0392b;color:#fff;border-radius:50%;width:28px;height:28px;font-weight:700}
+#gp .gb{padding:8px 12px 12px;overflow:auto}
+#gp .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #d9b97a}
+#gp .row.lock{opacity:.5}#gp .sec{margin:6px 0;padding:6px 8px;background:#fff;border-radius:10px}
+#gp small{color:#8a6a40;display:block}#gp .row>span{display:flex;flex-direction:column;gap:3px}
+#gp button[data-a]{border:2px solid #3e8e2e;background:linear-gradient(#8bdc55,#4fae2e);color:#fff;font-weight:700;border-radius:10px;padding:5px 10px}
+#gp button[disabled]{filter:grayscale(1);opacity:.5}
+#gp .chips{display:flex;flex-wrap:wrap;gap:4px}#gp .chip{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #d9b97a;border-radius:8px;padding:1px 6px 1px 2px;font-size:12px}
+#gp .chip.bad{border-color:#c0392b;color:#c0392b}#gp .chip img,#gp .row img{width:26px;height:26px;object-fit:contain}
+#gp .ph{display:inline-block;width:26px;height:26px}
+.badge{position:fixed;display:none;transform:translate(-50%,-50%);min-width:28px;height:28px;align-items:center;justify-content:center;background:#fff;border:2px solid #e0a020;border-radius:50%;font:700 15px system-ui;color:#3e8e2e;z-index:4;pointer-events:none;box-shadow:0 2px 5px #0005}
+/* Bố cục HUD như Hay Day: Cửa hàng góc trái dưới, các nút còn lại góc phải dưới */
+.dock button[data-btn=shop]{position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom))}
+#hint,#info{display:none}

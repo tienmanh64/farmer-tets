@@ -7,6 +7,7 @@ import { bindInput } from './input.js?v=5';
 import { FARM } from '../data/farm.js?v=5';
 import { state, events, emit } from './state.js?v=5';
 import { toScreen } from './iso.js?v=5';
+import { Game } from './gameplay.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const assets = new Assets();
@@ -19,14 +20,14 @@ const cam = new Camera(world.land);
 const canvas = $('game'), renderer = new Renderer(canvas, assets);
 const ui = { hover: null, selected: null };
 
-await assets.load(world.neededKeys(), (p) => { $('loadbar').style.width = (p * 100).toFixed(0) + '%'; });
+await assets.load([...world.neededKeys(), ...Game.keys(), 'ui/crate'], (p) => { $('loadbar').style.width = (p * 100).toFixed(0) + '%'; });
 $('loading').remove();
 
 const icon = (id, key) => { const a = assets.get(key); if (a) $(id).src = a.img.src; };
 ['coin', 'diamond', 'xp'].forEach((n) => icon('i-' + n, 'ui/' + n));
 document.querySelectorAll('[data-btn]').forEach((b) => {
   const img = document.getElementById('b-' + b.dataset.btn);
-  if (img) icon('b-' + b.dataset.btn, 'ui/' + b.dataset.icon);
+  if (img) icon('b-' + b.dataset.btn, b.dataset.icon.includes('/') ? b.dataset.icon : 'ui/' + b.dataset.icon);
 });
 const refreshHud = () => {
   $('v-coin').textContent = state.coins;
@@ -35,21 +36,21 @@ const refreshHud = () => {
   $('v-xp').textContent = state.xp + '/' + state.xpNext;
   $('xpfill').style.width = (state.xp / state.xpNext * 100) + '%';
 };
-refreshHud(); events.addEventListener('state', refreshHud);
-
 const toast = (msg) => {
   const t = $('toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1600);
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200);
 };
+const gp = new Game({ world, assets, state, emit, toast });
+refreshHud(); events.addEventListener('state', refreshHud);
+
 document.querySelectorAll('[data-btn]').forEach((b) => b.addEventListener('click', () => {
-  emit('ui:' + b.dataset.btn);
-  toast('Tính năng này sẽ làm sau');
+  emit('ui:' + b.dataset.btn); gp.seed = null; gp.open(b.dataset.btn);
 }));
 
 // Camera bắt đầu ở giữa nông trại, thấy nhà chính, nhà máy và ruộng cùng lúc (tương tự màn hình đầu của Hay Day).
-const start = toScreen(19.5, 17);
+const start = toScreen(19.5, 15);
 cam.x = start.x; cam.y = start.y;
-cam.setZoom(Math.max(0.55, Math.min(0.95, Math.min(innerWidth / 1700, innerHeight / 950))));
+cam.setZoom(1);
 cam.clamp();
 if (world.warnings.length) console.warn('[layout] ' + world.warnings.length + ' cảnh báo bố cục:\n' + world.warnings.join('\n'));
 
@@ -72,15 +73,15 @@ const placeBubble = () => {
 };
 
 bindInput(canvas, cam, renderer, ui, world, (c) => {
-  ui.selected = c; $('info').textContent = describe(c); emit('tile:tap', c);
+  ui.selected = c; $('info').textContent = describe(c); emit('tile:tap', c); gp.tap(c);
   const e = c && world.entAt(c.i, c.j); if (e && e.poke) e.poke(performance.now() / 1000);
 });
 
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = now / 1000;
-  world.update(dt, t); renderer.draw(world, cam, t, ui); placeBubble();
+  cam.vw = renderer.vw; cam.vh = renderer.vh; cam.clamp(); world.update(dt, t); gp.update(); renderer.draw(world, cam, t, ui); placeBubble(); gp.placeBadges(cam, renderer.vw, renderer.vh);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.game = { assets, world, cam, renderer, state, emit, events };
+window.game = { gp, assets, world, cam, renderer, state, emit, events };
